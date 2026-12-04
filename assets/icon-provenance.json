@@ -14,19 +14,18 @@
     "delivery": "JPEG quality 87, 1024 × 1024; rounded corners supplied by CSS"
   },
   "creamcheese-app-icon.png": {
-    "type": "Approved game app icon; studio render of authored gameplay assets, not a gameplay capture",
-    "approved": "2026-11-27",
-    "source": "creamcheese/assets-source/branding/app-icon-hairline/master.png",
-    "source_manifest": "creamcheese/assets-source/branding/app-icon-hairline/README.md",
-    "source_sha256": "888676af04db13413d75524f3f653e85eab28eb6eb61e6cbbd5100e7b1ea082f",
-    "delivery": "Exact source bytes, opaque RGB 1024 × 1024 PNG; no image alteration",
-    "delivery_sha256": "888676af04db13413d75524f3f653e85eab28eb6eb61e6cbbd5100e7b1ea082f"
+    "type": "Approved promotional game app icon showing Crème and the cracked phone block on a Challenge tile path; not a gameplay capture",
+    "approved": "2026-12-04",
+    "source": "creamcheese/artifacts/icon-creme-falling-block-20261204/creme-falling-block-v22-flush.png",
+    "source_sha256": "4c2f2c201be66936f6564f43010ffae9656e012e16d1debbf336d63a2b68777c",
+    "delivery": "Exact approved source bytes, 1254 × 1254 RGBA PNG with fully opaque alpha; no image alteration",
+    "delivery_sha256": "4c2f2c201be66936f6564f43010ffae9656e012e16d1debbf336d63a2b68777c"
   },
   "gallery/creamcheese.webp": {
     "source": "creamcheese-app-icon.png",
-    "source_sha256": "888676af04db13413d75524f3f653e85eab28eb6eb61e6cbbd5100e7b1ea082f",
+    "source_sha256": "4c2f2c201be66936f6564f43010ffae9656e012e16d1debbf336d63a2b68777c",
     "delivery": "RGB resized to 840 × 840 with Pillow LANCZOS, encoded as lossless WebP; decoded pixels equal the resized source",
-    "delivery_sha256": "d67e9397010f1864ff24d67e98fb1658aa52968d361f0cfd2407b606c175da87"
+    "delivery_sha256": "129bb3e4fef3a8fab2e7b779a6bbf2833e72f49da0a0883edd6437cd42a8cba9"
   },
   "creamcheese-wordmark.png": {
     "title": "Creamcheese x Phone",
@@ -35,5 +34,23 @@
     "source_sha256": "f97efd069b75f2ba210bb8c479982eddabb51fb1af46ae4f6bfe9dc6062e6042",
     "delivery": "Exact source bytes, 2000 × 600 transparent PNG; original mixed-case King Salmon lettering",
     "delivery_sha256": "f97efd069b75f2ba210bb8c479982eddabb51fb1af46ae4f6bfe9dc6062e6042"
+  },
+  "creamcheese-icon-112.png": {
+    "source": "creamcheese-app-icon.png",
+    "source_sha256": "4c2f2c201be66936f6564f43010ffae9656e012e16d1debbf336d63a2b68777c",
+    "delivery": "RGB resized to 112 × 112 with Pillow LANCZOS, encoded as opaque PNG; decoded pixels equal the resized source",
+    "delivery_sha256": "e07fb44612d10e347e0c99c7c324171f0266193999fe8a3b3a7acf751af3288b"
+  },
+  "creamcheese-favicon-32.png": {
+    "source": "creamcheese-app-icon.png",
+    "source_sha256": "4c2f2c201be66936f6564f43010ffae9656e012e16d1debbf336d63a2b68777c",
+    "delivery": "RGB resized to 32 × 32 with Pillow LANCZOS, encoded as opaque PNG; decoded pixels equal the resized source",
+    "delivery_sha256": "061e8e9759f67394101730f7e4503d4a5faa7068fa6d0005ddbb782d0f875cc3"
+  },
+  "creamcheese-touch-icon-180.png": {
+    "source": "creamcheese-app-icon.png",
+    "source_sha256": "4c2f2c201be66936f6564f43010ffae9656e012e16d1debbf336d63a2b68777c",
+    "delivery": "RGB resized to 180 × 180 with Pillow LANCZOS, encoded as opaque PNG; decoded pixels equal the resized source",
+    "delivery_sha256": "98e37d32a5fb5a3c60e462958bfe76e6a55d8dd2b8806f95be44a4d8734594b2"
   }
 }

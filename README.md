@@ -117,11 +117,11 @@ CreamFly is linked from both the homepage Creamcheese x Phone section and its de
 
 The river landscape was created with built-in ImageGen. The [art record](assets/river-scene/artwork.json) includes the full landscape prompt and the filenames used by the site. Barlow Condensed and DM Sans are self-hosted with their licenses in `assets/fonts/`.
 
-The game imagery reuses artwork and development captures from the studio's source repositories. Most copied opaque PNGs were encoded as JPEG at quality 86, preserving their dimensions and reducing the delivery files by about 80%. The approved Creamcheese x Phone app icon is an exact-byte PNG copy; its 840 px gallery image is a lossless WebP of a LANCZOS resize. The transparent wordmark also remains an exact-byte PNG copy. Source and delivery hashes are recorded in `assets/icon-provenance.json`.
+The game imagery reuses artwork and development captures from the studio's source repositories. Most copied opaque PNGs were encoded as JPEG at quality 86, preserving their dimensions and reducing the delivery files by about 80%. The approved Creamcheese x Phone app icon is an exact-byte PNG copy of the December 4 V22 artwork; its 840 px gallery image is a lossless WebP of a LANCZOS resize. The wishlist uses a 112 px PNG, and the game-specific pages use 32 px favicons and 180 px Apple touch icons from the same source. Studio-wide icons retain the crowned-salmon branding. The transparent wordmark also remains an exact-byte PNG copy. Source and delivery hashes are recorded in `assets/icon-provenance.json`.
 
 | Website asset | Source repository and path |
 | --- | --- |
-| `creamcheese-app-icon.png`, `gallery/creamcheese.webp` | `creamcheese`: `assets-source/branding/app-icon-hairline/master.png`, approved November 27 |
+| `creamcheese-app-icon.png`, `gallery/creamcheese.webp`, `creamcheese-icon-112.png`, `creamcheese-favicon-32.png`, `creamcheese-touch-icon-180.png` | `creamcheese`: `artifacts/icon-creme-falling-block-20261204/creme-falling-block-v22-flush.png`, approved December 4; Crème, cracked phone block and Challenge tile path |
 | `creamcheese-wordmark.png` | `creamcheese`: `game/Assets/Resources/Art/TitleWordmark.png` |
 | `creamcheese-gameplay.jpg` | `creamcheese`: `artifacts/campaign-qa/puzzle-area-1-390x844-normal-view-1.png` |
 | `pocketlink-artwork.jpg` | `link-party`: `ios/LinkPartyApp/Assets.xcassets/AppIcon.appiconset/PocketLink-1024-v5.png` |
