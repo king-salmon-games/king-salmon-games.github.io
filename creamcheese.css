@@ -1,7 +1,7 @@
 /* The portrait trailer is the focal point of this game page. */
 .creamcheese-page .project-cover > .inner-shell { padding-block: 20px 52px; }
 .creamcheese-page .cover-grid { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: clamp(32px,6vw,96px); margin-top: 12px; }
-.creamcheese-page .cover-copy h1 { font-size: clamp(4rem,7.4vw,7.5rem); }
+.creamcheese-page .cover-copy h1 { font-size: clamp(4rem,7.4vw,7.5rem); text-transform: none; }
 .creamcheese-page .inner-label, .creamcheese-page .project-specs { font-size: .875rem; letter-spacing: .045em; }
 .cream-trailer { width: min(100%,360px); min-width: 0; justify-self: center; }
 .trailer-heading { margin-bottom: 12px; }

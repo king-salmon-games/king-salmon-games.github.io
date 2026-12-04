@@ -12,5 +12,28 @@
     "source_manifest": "kakatta/art/app-icon-provenance.json",
     "source_sha256": "eee002bb9a8be50a48a52b75ad08395ea2b7bac552e967be66612c0e6d9f2e0d",
     "delivery": "JPEG quality 87, 1024 × 1024; rounded corners supplied by CSS"
+  },
+  "creamcheese-app-icon.png": {
+    "type": "Approved game app icon; studio render of authored gameplay assets, not a gameplay capture",
+    "approved": "2026-11-27",
+    "source": "creamcheese/assets-source/branding/app-icon-hairline/master.png",
+    "source_manifest": "creamcheese/assets-source/branding/app-icon-hairline/README.md",
+    "source_sha256": "888676af04db13413d75524f3f653e85eab28eb6eb61e6cbbd5100e7b1ea082f",
+    "delivery": "Exact source bytes, opaque RGB 1024 × 1024 PNG; no image alteration",
+    "delivery_sha256": "888676af04db13413d75524f3f653e85eab28eb6eb61e6cbbd5100e7b1ea082f"
+  },
+  "gallery/creamcheese.webp": {
+    "source": "creamcheese-app-icon.png",
+    "source_sha256": "888676af04db13413d75524f3f653e85eab28eb6eb61e6cbbd5100e7b1ea082f",
+    "delivery": "RGB resized to 840 × 840 with Pillow LANCZOS, encoded as lossless WebP; decoded pixels equal the resized source",
+    "delivery_sha256": "d67e9397010f1864ff24d67e98fb1658aa52968d361f0cfd2407b606c175da87"
+  },
+  "creamcheese-wordmark.png": {
+    "title": "Creamcheese x Phone",
+    "source": "creamcheese/game/Assets/Resources/Art/TitleWordmark.png",
+    "source_generator": "creamcheese/scripts/branding/generate_title_wordmark.cjs",
+    "source_sha256": "f97efd069b75f2ba210bb8c479982eddabb51fb1af46ae4f6bfe9dc6062e6042",
+    "delivery": "Exact source bytes, 2000 × 600 transparent PNG; original mixed-case King Salmon lettering",
+    "delivery_sha256": "f97efd069b75f2ba210bb8c479982eddabb51fb1af46ae4f6bfe9dc6062e6042"
   }
 }

@@ -14,9 +14,15 @@
   </url>
   <url>
     <loc>https://kingsalmongames.com/creamcheese.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kingsalmongames.com/creamcheese-delete-account.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://kingsalmongames.com/pocketlink.html</loc>
@@ -44,13 +50,13 @@
   </url>
   <url>
     <loc>https://kingsalmongames.com/privacy.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://kingsalmongames.com/support.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

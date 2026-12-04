@@ -1,6 +1,6 @@
 # King Salmon Games website
 
-Static studio website for [kingsalmongames.com](https://kingsalmongames.com), hosted with GitHub Pages. The homepage introduces Cream Cheese × Phone, PocketLink, Wumbos, Kakatta, and Nemus Obscurum.
+Static studio website for [kingsalmongames.com](https://kingsalmongames.com), hosted with GitHub Pages. The homepage introduces Creamcheese x Phone, PocketLink, Wumbos, Kakatta, and Nemus Obscurum.
 
 ## Work on the site locally
 
@@ -111,17 +111,17 @@ All five projects have clickable artwork, linked titles, detail pages, and match
 
 The wishlist picker prepares a `mailto:` message to the studio's existing address. Visitors must send that message to join; the site never claims an email was sent or a signup completed. A copyable message supports webmail, and direct email remains available without JavaScript. Selections are not persisted or transmitted by the site. Incoming wishlist requests are handled through the studio inbox.
 
-CreamFly is linked from both the homepage Cream Cheese section and its detail page. Its verified URL is `https://creamfly.kingsalmongames.chatgpt.site`; its existing invited-access policy is unchanged and disclosed next to the link.
+CreamFly is linked from both the homepage Creamcheese x Phone section and its detail page. Its verified URL is `https://creamfly.kingsalmongames.chatgpt.site`; its existing invited-access policy is unchanged and disclosed next to the link.
 
 ## Artwork sources
 
 The river landscape was created with built-in ImageGen. The [art record](assets/river-scene/artwork.json) includes the full landscape prompt and the filenames used by the site. Barlow Condensed and DM Sans are self-hosted with their licenses in `assets/fonts/`.
 
-The game imagery reuses artwork and development captures from the studio's source repositories. The copied opaque PNGs were encoded as JPEG at quality 86, preserving their dimensions and reducing the delivery files by about 80%. The transparent Cream Cheese × Phone wordmark remains PNG.
+The game imagery reuses artwork and development captures from the studio's source repositories. Most copied opaque PNGs were encoded as JPEG at quality 86, preserving their dimensions and reducing the delivery files by about 80%. The approved Creamcheese x Phone app icon is an exact-byte PNG copy; its 840 px gallery image is a lossless WebP of a LANCZOS resize. The transparent wordmark also remains an exact-byte PNG copy. Source and delivery hashes are recorded in `assets/icon-provenance.json`.
 
 | Website asset | Source repository and path |
 | --- | --- |
-| `creamcheese-character.jpg` | `creamcheese`: `game/Assets/Resources/Art/AppIcon.png` |
+| `creamcheese-app-icon.png`, `gallery/creamcheese.webp` | `creamcheese`: `assets-source/branding/app-icon-hairline/master.png`, approved November 27 |
 | `creamcheese-wordmark.png` | `creamcheese`: `game/Assets/Resources/Art/TitleWordmark.png` |
 | `creamcheese-gameplay.jpg` | `creamcheese`: `artifacts/campaign-qa/puzzle-area-1-390x844-normal-view-1.png` |
 | `pocketlink-artwork.jpg` | `link-party`: `ios/LinkPartyApp/Assets.xcassets/AppIcon.appiconset/PocketLink-1024-v5.png` |
@@ -129,7 +129,9 @@ The game imagery reuses artwork and development captures from the studio's sourc
 | `nemus-app-icon.jpg` | New dark forest icon, created with built-in image generation; prompt and provenance in `assets/icon-provenance.json` |
 | `kakatta-app-icon.jpg` | `kakatta`: `game/Assets/ExternalForge/Branding/KakattaAppIcon.png`; approved source hash in `art/app-icon-provenance.json` |
 
-The Cream Cheese × Phone page features the 60-second solo and multiplayer trailer from the `creamcheese` project's `artifacts/trailers/overtone-ascent-multiplayer-60s-20261119/` directory.
+The Creamcheese x Phone page features the 60-second solo and multiplayer trailer from the `creamcheese` project's `artifacts/trailers/overtone-ascent-multiplayer-60s-20261119/` directory.
+
+The earlier `creamcheese-character.jpg` portrait is preserved as historical artwork and is no longer linked by active pages. The existing gameplay capture, trailer and trailer poster remain unchanged development records; their baked historical titles are not rewritten. Public page titles, accessible labels, sharing metadata and wishlist text use the exact current name `Creamcheese x Phone`; existing `creamcheese` routes and IDs remain stable.
 
 Existing Wumbos artwork and the crowned-salmon branding are retained. Nemus uses only its forest icon and spoiler-light copy reflecting platforming that develops into simulation and strategy. Earlier Nemus screenshots remain in the repository but are not linked from the site. The site identifies app icons and promotional artwork as such.
 
