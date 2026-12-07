@@ -5,7 +5,7 @@
   --inner-text: #f2f1eb;
   --inner-muted: #b1bcb9;
   --inner-rule: #344141;
-  --inner-accent: #ff795d;
+  --inner-accent: var(--accent);
   --inner-display: var(--font-display, "Barlow Condensed", Impact, sans-serif);
   background: var(--inner-bg);
   color: var(--inner-text);
@@ -51,7 +51,7 @@
   cursor: pointer;
 }
 .inner-action > span { font-size: 1.16em; }
-.inner-action:hover { background: #ff987f; }
+.inner-action:hover { background: var(--accent-hover); }
 .inner-action:disabled { opacity: .55; cursor: default; }
 .inner-action.is-secondary { border-color: var(--inner-rule); background: transparent; color: var(--inner-text); }
 .inner-action.is-secondary:hover { border-color: var(--inner-text); }
@@ -132,7 +132,7 @@
 .wishlist-option img { width: 48px; height: 48px; object-fit: cover; border-radius: 3px; }
 .wishlist-option > span { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.3; font-weight: 600; }
 .wishlist-option small { display: block; margin-top: .24rem; font-size: .77rem; color: var(--inner-muted); font-weight: 400; }
-.wishlist-option:has(input:checked) { background: #ff795d09; }
+.wishlist-option:has(input:checked) { background: #8cc8ff09; }
 .wishlist-panel label:hover { background-color: #2b363b; }
 .selection-status { margin-block: 1.2rem .85rem !important; color: var(--inner-muted); font-size: .9rem; }
 #wishlist-email { width: 100%; }
