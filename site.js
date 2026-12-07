@@ -35,11 +35,12 @@
     const cards = [...track.children];
     const previous = collection.querySelector('[data-previous]');
     const next = collection.querySelector('[data-next]');
+    const buttons = collection.querySelector('.gallery-buttons');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     collection.classList.add('is-scrollable');
-    collection.querySelector('.gallery-buttons').hidden = false;
 
     function updateButtons() {
+      buttons.hidden = track.scrollWidth - track.clientWidth <= 2;
       previous.disabled = track.scrollLeft <= 2;
       next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
     }

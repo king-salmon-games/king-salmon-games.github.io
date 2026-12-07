@@ -68,8 +68,6 @@
 .wumbos-page .project-cover { --art-glow: #5b4140; }
 .creamcheese-page .project-cover { --art-glow: #30605a; }
 .pocketlink-page .project-cover { --art-glow: #654273; }
-.nemus-obscurum-page .project-cover { --art-glow: #3b594a; }
-.kakatta-page .project-cover { --art-glow: #315a68; }
 .project-cover > .inner-shell { padding-block: clamp(20px,3vw,42px) clamp(52px,7vw,105px); }
 .cover-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.98fr); align-items: center; gap: clamp(30px,7.4vw,122px); margin-top: clamp(10px,2vw,36px); }
 .cover-copy { min-width: 0; }

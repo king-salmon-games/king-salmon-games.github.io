@@ -1,6 +1,6 @@
 # King Salmon Games website
 
-Static studio website for [kingsalmongames.com](https://kingsalmongames.com), hosted with GitHub Pages. The homepage introduces Creamcheese x Phone, PocketLink, Wumbos, Kakatta, and Nemus Obscurum.
+Static studio website for [kingsalmongames.com](https://kingsalmongames.com), hosted with GitHub Pages. The homepage introduces Creamcheese x Phone, PocketLink, and Wumbos.
 
 ## Work on the site locally
 
@@ -31,7 +31,7 @@ The website ships plain HTML, CSS, JavaScript, and local assets. Ordinary editin
 | `assets/river-scene/wind.glsl` | Shared gust direction, timing, and cloud travel |
 | `assets/river-scene/` | Silent desktop and portrait waterfall films, still backgrounds, and the landscape art record |
 | `interior.css` | Project pages, wishlist, support, privacy, and custom 404 layouts |
-| `wumbos.html`, `creamcheese.html`, `pocketlink.html`, `nemus-obscurum.html`, `kakatta.html` | Individual project information, approved artwork, and wishlist links |
+| `wumbos.html`, `creamcheese.html`, `pocketlink.html` | Individual project information, approved artwork, and wishlist links |
 | `wishlist.html`, `wishlist.js` | Select games and prepare an email signup request |
 | `support.html`, `privacy.html` | Studio contact information, game support, and privacy terms |
 
@@ -107,7 +107,7 @@ python tools/train_falls_sdf.py measured-falls.npz --device directml --weights t
 
 ## Navigation
 
-All five projects have clickable artwork, linked titles, detail pages, and matching wishlist links. Navigation uses ordinary page links and URL fragments, including the legacy Wumbos fragments. Descriptions and detail-page navigation work without JavaScript.
+Each listed project has clickable artwork, linked titles, detail pages, and matching wishlist links. Navigation uses ordinary page links and URL fragments, including the legacy Wumbos fragments. Descriptions and detail-page navigation work without JavaScript.
 
 The wishlist picker prepares a `mailto:` message to the studio's existing address. Visitors must send that message to join; the site never claims an email was sent or a signup completed. A copyable message supports webmail, and direct email remains available without JavaScript. Selections are not persisted or transmitted by the site. Incoming wishlist requests are handled through the studio inbox.
 
@@ -126,14 +126,12 @@ The game imagery reuses artwork and development captures from the studio's sourc
 | `creamcheese-gameplay.jpg` | `creamcheese`: `artifacts/campaign-qa/puzzle-area-1-390x844-normal-view-1.png` |
 | `pocketlink-artwork.jpg` | `link-party`: `ios/LinkPartyApp/Assets.xcassets/AppIcon.appiconset/PocketLink-1024-v5.png` |
 | `wumbos-app-icon.jpg`, `gallery/wumbos.webp` | [Wumbos TestFlight marketing icon on Apple's CDN](https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2b/16/61/2b166106-10f8-ae72-f9d1-2eec0a3615e5/AppIcon-0-0-1x_U007emarketing-0-3-85-220.png/1024x1024bb.png), 1024 × 1024 |
-| `nemus-app-icon.jpg` | New dark forest icon, created with built-in image generation; prompt and provenance in `assets/icon-provenance.json` |
-| `kakatta-app-icon.jpg` | `kakatta`: `game/Assets/ExternalForge/Branding/KakattaAppIcon.png`; approved source hash in `art/app-icon-provenance.json` |
 
 The Creamcheese x Phone page features the 60-second solo and multiplayer trailer from the `creamcheese` project's `artifacts/trailers/overtone-ascent-multiplayer-60s-20261119/` directory.
 
 The earlier `creamcheese-character.jpg` portrait is preserved as historical artwork and is no longer linked by active pages. The existing gameplay capture, trailer and trailer poster remain unchanged development records; their baked historical titles are not rewritten. Public page titles, accessible labels, sharing metadata and wishlist text use the exact current name `Creamcheese x Phone`; existing `creamcheese` routes and IDs remain stable.
 
-Existing Wumbos artwork and the crowned-salmon branding are retained. Nemus uses only its forest icon and spoiler-light copy reflecting platforming that develops into simulation and strategy. Earlier Nemus screenshots remain in the repository but are not linked from the site. The site identifies app icons and promotional artwork as such.
+Existing Wumbos artwork and the crowned-salmon branding are retained. The site identifies app icons and promotional artwork as such.
 
 ## Publishing
 
