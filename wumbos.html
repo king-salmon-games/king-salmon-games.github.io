@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wumbos — King Salmon Games</title>
-  <meta name="description" content="Trade. Manipulate. Survive. Meet Wumbos, the corporate roguelike from King Salmon Games, and join the email wishlist.">
+  <meta name="description" content="Something’s glowing above the skyline. Join the Wumbos wishlist for the reveal from King Salmon Games.">
   <meta name="theme-color" content="#0b1013">
   <link rel="canonical" href="https://kingsalmongames.com/wumbos.html">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png">
   <link rel="preload" as="image" href="assets/ui.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=26">
-  <link rel="stylesheet" href="interior.css?v=2">
+  <link rel="stylesheet" href="interior.css?v=6">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="King Salmon Games">
-  <meta property="og:title" content="Wumbos — Trade. Manipulate. Survive.">
-  <meta property="og:description" content="A corporate roguelike with cute creatures, office politics, and consequences. In development at King Salmon Games.">
+  <meta property="og:title" content="Wumbos — King Salmon Games">
+  <meta property="og:description" content="Something’s glowing above the skyline. Join the Wumbos wishlist for the reveal.">
   <meta property="og:url" content="https://kingsalmongames.com/wumbos.html">
-  <meta property="og:image" content="https://kingsalmongames.com/assets/wumbos-team-chaos-v2.jpg">
-  <meta property="og:image:alt" content="Colorful Wumbos in a chaotic office with the words Trade. Manipulate. Survive.">
+  <meta property="og:image" content="https://kingsalmongames.com/assets/wumbos-cloud-cover.webp">
+  <meta property="og:image:alt" content="A Wumbo watches a glowing cloud drift across the city, barely revealing a rooftop W.">
   <meta name="twitter:card" content="summary_large_image">
   <script src="site.js?v=9" defer></script>
+  <script type="module" src="wumbos-cloud.js?v=2"></script>
 </head>
 <body class="interior-page project-page wumbos-page" id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -45,50 +46,25 @@
         <a class="inner-back" href="index.html#games"><span aria-hidden="true">←</span> All games</a>
         <div class="cover-grid">
           <div class="cover-copy">
-            <p class="inner-label">Corporate roguelike</p>
+            <p class="inner-label">In development</p>
             <h1 id="wumbos-title">Wumbos</h1>
-            <p class="project-summary">Build your Wumbo, trade through a volatile market, and navigate office politics. Your choices shape your career.</p>
-            <ul class="project-specs"><li>In development</li><li>Solo play</li><li>Multiplayer planned</li></ul>
+            <p class="project-summary">This Wumbo knows something.</p>
             <a class="inner-action" href="wishlist.html?game=wumbos" aria-label="Join the Wumbos email wishlist">Join the wishlist <span aria-hidden="true">↗</span></a>
           </div>
           <figure class="cover-art">
-            <img src="assets/wumbos-team-chaos-v2.jpg" width="1672" height="941" alt="Five Wumbos in office attire surrounded by flying paperwork, warning lights, and corporate chaos." fetchpriority="high">
-            <figcaption>Promotional artwork</figcaption>
+            <div class="skyline-scene">
+              <img src="assets/wumbos-cloud-cover.webp" width="1672" height="941" alt="A Wumbo watches a glowing cloud drift across the city, barely revealing a rooftop W." fetchpriority="high">
+              <canvas class="skyline-cloud" aria-hidden="true"></canvas>
+              <button class="cloud-motion" type="button" aria-label="Pause cloud animation" hidden>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/>
+                  <path class="play" d="M3 1.5v13L14 8z"/>
+                </svg>
+              </button>
+            </div>
+            <figcaption>Coming soon…</figcaption>
           </figure>
         </div>
-      </div>
-    </section>
-    <section class="feature-index inner-shell" aria-labelledby="story-title">
-        <div class="gallery-heading"><h2 id="story-title">Office life</h2><p class="inner-caption">Promotional artwork</p></div>
-        <div class="wumbos-gallery">
-          <article id="trade">
-            <img loading="lazy" src="assets/wumbos-feature-trade-v1.jpg" alt="Three Wumbos trading commodities in front of a bank of market screens." width="1672" height="941">
-            <h3 id="trade-title">Trade</h3>
-            <p>Read the market, take a position, and own the risk. Rumors, office events, and price swings affect every trade.</p>
-          </article>
-          <article id="manipulate">
-            <img loading="lazy" src="assets/wumbos-feature-manipulate-v1.jpg" alt="Wumbos negotiate around branching event cards and relationship tokens." width="1672" height="941">
-            <h3 id="manipulate-title">Manipulate</h3>
-            <p>Your responses to office events shift relationships and pressure. The consequences can catch up with you later.</p>
-          </article>
-          <article id="survive">
-            <img loading="lazy" src="assets/wumbos-feature-survive-v1.jpg" alt="A Wumbo works late beneath warning lights and rising Office Heat." width="1672" height="940">
-            <h3 id="survive-title">Survive</h3>
-            <p>Risky interactions raise Office Heat. As the pressure climbs, events accelerate and investigations close in.</p>
-          </article>
-          <article id="customize">
-            <img loading="lazy" src="assets/wumbos-approved-customization.jpg" alt="Nine colorful Wumbos wearing distinct tailored office outfits and accessories." width="1537" height="1023">
-            <h3 id="customize-title">Build your Wumbo</h3>
-            <p>Choose your character’s colors, outfits, and accessories before heading into the office.</p>
-          </article>
-        </div>
-    </section>
-
-    <section class="inner-follow inner-shell" id="contact" aria-labelledby="follow-title">
-      <div><h2 id="follow-title">Follow Wumbos</h2><p>Development news, playtesting opportunities, and launch updates by email.</p></div>
-      <div class="inner-actions">
-        <a class="inner-action" href="wishlist.html?game=wumbos" aria-label="Join the Wumbos email wishlist">Join the wishlist <span aria-hidden="true">↗</span></a>
-        <a class="inner-action is-secondary" href="support.html">Game support <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </main>

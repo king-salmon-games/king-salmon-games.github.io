@@ -32,6 +32,7 @@ The website ships plain HTML, CSS, JavaScript, and local assets. Ordinary editin
 | `assets/river-scene/` | Silent desktop and portrait waterfall films, still backgrounds, and the landscape art record |
 | `interior.css` | Project pages, wishlist, support, privacy, and custom 404 layouts |
 | `wumbos.html`, `creamcheese.html`, `pocketlink.html` | Individual project information, approved artwork, and wishlist links |
+| `wumbos-cloud.js`, `assets/wumbos-cloud.frag` | Real-time volumetric cloud and lighting on the Wumbos teaser |
 | `wishlist.html`, `wishlist.js` | Select games and prepare an email signup request |
 | `support.html`, `privacy.html` | Studio contact information, game support, and privacy terms |
 
@@ -131,7 +132,11 @@ The Creamcheese x Phone page features the 60-second solo and multiplayer trailer
 
 The earlier `creamcheese-character.jpg` portrait is preserved as historical artwork and is no longer linked by active pages. The existing gameplay capture, trailer and trailer poster remain unchanged development records; their baked historical titles are not rewritten. Public page titles, accessible labels, sharing metadata and wishlist text use the exact current name `Creamcheese x Phone`; existing `creamcheese` routes and IDs remain stable.
 
-Existing Wumbos artwork and the crowned-salmon branding are retained. The site identifies app icons and promotional artwork as such.
+The Wumbos teaser uses a clear skyline and a rooftop observer in `assets/wumbos-rooftop.webp`, created with built-in ImageGen. The homepage and wishlist keep the original icon. The older promotional illustrations remain in the repository.
+
+WebGL 2 renders the entire cloud over the clear skyline. The shader traces rays through a shifting 3D density field built from the river scene’s `cloud-noise.png`. The cloud scatters warm light from within and cooler light from the sky. If the composition changes, adjust `signUV` and the foreground boundary in `assets/wumbos-cloud.frag`.
+
+`assets/wumbos-cloud-cover.webp` is a 1672 × 941 capture of the scene at time zero, without the playback button. It serves as the sharing image and stays visible during startup, with reduced motion, or when WebGL 2 is unavailable. Recapture it after changing the artwork or shader.
 
 ## Publishing
 
