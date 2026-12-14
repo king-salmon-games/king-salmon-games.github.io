@@ -1,0 +1,16 @@
+{
+  "name": "ksg-black-hole",
+  "private": true,
+  "scripts": {
+    "build": "esbuild main.tsx --bundle --format=esm --jsx=automatic --loader:.glsl=text --minify --legal-comments=linked --outfile=../../labs/black-hole/simulation.js"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

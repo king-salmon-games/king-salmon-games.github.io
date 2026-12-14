@@ -1,0 +1,100 @@
+:root {
+  --paper: #090c10;
+  --ink: #f4f6f9;
+  --muted: #a4acb8;
+  --rule: #262c34;
+}
+.wrap { width: min(1250px, 91%, 150svh); margin-inline: auto; }
+header, .intro, figcaption, .controls, footer, footer a, button { display: flex; align-items: center; }
+header { min-height: 80px; border-bottom: 1px solid var(--rule); }
+.labs {
+  margin-left: 22px;
+  padding-left: 22px;
+  border-left: 1px solid #36404a;
+  color: var(--accent);
+  font: 600 12px/22px var(--font);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+}
+button, footer a {
+  padding: 0;
+  justify-content: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  text-decoration: none;
+  font-weight: 550;
+  transition: background .18s, color .18s;
+}
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+#copy { margin-left: auto; min-height: 40px; min-width: 112px; font-size: 13px; border: 1px solid #343c46; }
+#copy svg { width: 18px; }
+.intro { justify-content: space-between; align-items: baseline; gap: 8px 20px; flex-wrap: wrap; padding-block: clamp(22px, 3.7svh, 42px) clamp(20px, 3svh, 32px); }
+h1 { font-weight: 600; font-size: clamp(46px, 4.7vw, 72px); line-height: 1.04; letter-spacing: -.055em; }
+.intro p { color: var(--muted); font-size: 15px; }
+strong { color: var(--ink); font-weight: 600; }
+figure { background: #10151b; border: 1px solid var(--rule); border-radius: 18px; overflow: hidden; }
+.scene { position: relative; aspect-ratio: 1.97; width: 100%; background: #000; }
+@media (min-width: 761px) and (orientation: landscape) and (min-height: 551px) {
+  .scene { max-height: max(360px, calc(100svh - 294px)); }
+}
+.poster, #simulation { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#simulation { opacity: 0; transition: opacity .25s ease; }
+.ready #simulation { opacity: 1; }
+.ready .poster { visibility: hidden; }
+canvas { cursor: crosshair; touch-action: manipulation; }
+canvas:focus-visible { outline-offset: -4px; }
+figcaption { min-height: 62px; padding: 8px 12px 8px 24px; gap: 14px; color: #d6dbe2; font-size: 14px; border-top: 1px solid var(--rule); }
+.light { flex: 0 0 7px; height: 7px; border-radius: 50%; background: #b5edff; box-shadow: 0 0 6px #5addff, 0 0 15px #42baff; }
+.controls { margin-left: auto; }
+.controls button { width: 44px; height: 44px; }
+.pause { stroke-width: 3; }
+[aria-label^="Pause"] .play, [aria-label^="Play"] .pause, .expanded .open, figure:not(.expanded) .close { display: none; }
+footer { color: var(--muted); justify-content: space-between; gap: 2px 24px; padding-block: 13px 22px; font-size: 13px; }
+footer span { margin-inline: 5px; }
+footer a { min-height: 44px; color: var(--accent); }
+footer svg { width: 17px; }
+@media (hover:hover) {
+  button:hover { background: #ffffff0f; color: white; }
+  footer a:hover { color: var(--ink); }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .wrap { width: calc(100% - 32px); }
+  header { min-height: 70px; }
+  .labs { margin-left: 14px; padding-left: 14px; font-size: 10px; }
+  #copy { min-width: 98px; font-size: 12px; }
+  .intro { flex-direction: column; padding-block: 27px 21px; }
+  .intro p { font-size: 14px; }
+  .scene { aspect-ratio: 1.28; }
+  figure { border-radius: 14px; }
+  figcaption { padding: 10px 5px 10px 16px; gap: 11px; font-size: 13px; line-height: 1.45; }
+  footer { flex-wrap: wrap; padding-block: 18px; font-size: 12px; }
+}
+@media (max-width: 375px) {
+  .brand img { width: 32px; }
+  .brand-type strong { font-size: 18px; }
+  .labs { margin-left: 9px; padding-left: 9px; }
+  #copy { min-width: 87px; gap: 4px; }
+  figcaption { padding-left: 10px; gap: 7px; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .wrap { width: min(94%, 172svh); }
+  header { min-height: 58px; }
+  .intro { flex-direction: row; padding-block: 14px; }
+  h1 { font-size: 32px; }
+}
+html:has(.expanded) { overflow: hidden; }
+.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  border-radius: 0;
+  background: black;
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+}
+.expanded .scene { aspect-ratio: auto; max-height: none; height: min(100%, 80vw); align-self: center; }
+.expanded figcaption { background: #10151b; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+@media (scripting: none) { .controls, #copy, #hint { display: none; } }
