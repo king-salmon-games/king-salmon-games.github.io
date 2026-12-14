@@ -1,6 +1,6 @@
 # King Salmon Games website
 
-Static studio website for [kingsalmongames.com](https://kingsalmongames.com), hosted with GitHub Pages. The homepage introduces Creamcheese x Phone, PocketLink, and Wumbos.
+Static studio website for [kingsalmongames.com](https://kingsalmongames.com), served by nginx on OVHcloud. The homepage introduces Creamcheese x Phone, PocketLink, and Wumbos. [Labs](https://kingsalmongames.com/labs/black-hole/) hosts the interactive Black Hole project.
 
 ## Work on the site locally
 
@@ -148,4 +148,4 @@ After editing TSX or GLSL, run `npm ci` and `npm run build` in `tools/black-hole
 
 ## Publishing
 
-Changes pushed to the `main` branch are published through GitHub Pages. The custom domain is declared in `CNAME`.
+GitHub stores the source. After reviewing and pushing a revision, publish it to the VPS with `tools/publish-static.sh "$KSG_WEB_HOST" HEAD`. See the [deployment and rollback guide](tools/hosting/README.md). The VPS serves committed static assets and does not need a Node process. Squarespace manages the domain, and the www host redirects to the primary domain.
