@@ -1,0 +1,6 @@
+#!/bin/sh
+# Certbot deploy hook, scoped to this site's certificate.
+set -eu
+[ "${RENEWED_LINEAGE:-}" = /etc/letsencrypt/live/kingsalmongames.com ] || exit 0
+/usr/sbin/nginx -t
+/usr/bin/systemctl reload nginx
