@@ -4,11 +4,10 @@ import TestPage from "./page";
 const stage = document.getElementById("simulation")!;
 const frame = document.getElementById("frame")!;
 const hint = document.getElementById("hint")!;
-const playback = document.getElementById("playback") as HTMLButtonElement;
-const expand = document.getElementById("expand") as HTMLButtonElement;
 const copy = document.getElementById("copy") as HTMLButtonElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let paused = reduced.matches;
+const touch = matchMedia("(pointer: coarse)");
+let launched = false;
 let ready = false;
 let failed = false;
 
@@ -16,53 +15,35 @@ function onReady() {
   if (ready || failed) return;
   ready = true;
   frame.classList.add("ready");
-  playback.hidden = false;
-  hint.textContent = "Tap or click beside the black hole to launch a photon.";
+  hint.textContent = touch.matches ? "Tap to launch a photon" : "Click to launch a photon";
 }
 
 function onError() {
   if (failed) return;
   failed = true;
-  frame.classList.remove("ready");
-  playback.hidden = true;
-  hint.textContent = "Showing a still image. Open in a browser with WebGL 2 to interact.";
+  frame.classList.remove("ready", "launched");
+  hint.textContent = "WebGL 2 is required to interact.";
   root.unmount();
 }
 
 const root = createRoot(stage, { onUncaughtError: onError });
 function render() {
   if (failed) return;
-  playback.setAttribute("aria-label", paused ? "Play simulation" : "Pause simulation");
-  root.render(<TestPage playing={!paused && !document.hidden}
+  const playing = !document.hidden && (!reduced.matches || launched);
+  root.render(<TestPage playing={playing}
     onPlay={onPlay} onReady={onReady} onError={onError} />);
 }
 
 function onPlay() {
-  if (paused) {
-    paused = false;
-    render();
-  }
+  if (launched) return;
+  launched = true;
+  frame.classList.add("launched");
+  if (reduced.matches) render();
 }
 
-playback.onclick = () => { paused = !paused; render(); };
-reduced.onchange = () => { paused = reduced.matches; render(); };
+reduced.onchange = render;
 document.addEventListener("visibilitychange", render);
 render();
-
-function setExpanded(value: boolean) {
-  frame.classList.toggle("expanded", value);
-  expand.setAttribute("aria-label", value ? "Exit expanded view" : "Expand simulation");
-  document.querySelector("header")!.inert = value;
-  document.querySelector(".intro")!.inert = value;
-  document.querySelector("footer")!.inert = value;
-}
-expand.onclick = () => setExpanded(!frame.classList.contains("expanded"));
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && frame.classList.contains("expanded")) {
-    setExpanded(false);
-    expand.focus();
-  }
-});
 
 const shareLabel = copy.querySelector("span")!;
 const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href;

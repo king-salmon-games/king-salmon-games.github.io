@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Black Hole by Josh Hall — King Salmon Games Labs</title>
   <meta name="description" content="Launch a photon and watch its path bend around a black hole. An interactive computer graphics final project by Josh Hall, built with Three.js and GLSL.">
   <meta name="author" content="Josh Hall">
-  <meta name="theme-color" content="#090c10">
+  <meta name="theme-color" content="#05080c">
   <link rel="canonical" href="https://kingsalmongames.com/labs/black-hole/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
@@ -22,11 +22,11 @@
   <meta property="og:image:alt" content="A blue photon curves around a black hole surrounded by a glowing orange disk.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/styles.css?v=26">
-  <link rel="stylesheet" href="lab.css">
-  <script type="module" src="simulation.js"></script>
+  <link rel="stylesheet" href="lab.css?v=2">
+  <script type="module" src="simulation.js?v=2"></script>
 </head>
 <body>
-  <header class="wrap">
+  <header>
     <a class="brand" href="/" aria-label="King Salmon Games home">
       <img src="/assets/studio-mark.webp?v=2" width="51" height="47" alt="">
       <span class="brand-type"><strong>King Salmon</strong><span>Games</span></span>
@@ -37,37 +37,22 @@
       <span aria-live="polite">Copy link</span>
     </button>
   </header>
-  <main class="wrap">
-    <div class="intro">
-      <h1>Black Hole</h1>
-      <p>A computer graphics project by <strong>Josh Hall</strong></p>
-    </div>
-    <figure id="frame" aria-label="Interactive black hole simulation">
-      <div class="scene">
-        <img class="poster" src="preview.jpg" width="1200" height="630" alt="A black hole with a glowing disk of gas and a blue photon trail.">
-        <div id="simulation"></div>
+  <main id="frame" aria-labelledby="title">
+    <h1 id="title" class="sr-only">Black Hole</h1>
+    <img class="poster" src="preview.jpg" width="1200" height="630" alt="A black hole with a glowing disk of gas and a blue photon trail.">
+    <div id="simulation"></div>
+    <p id="hint" role="status">Loading simulation…</p>
+    <noscript>Enable JavaScript to launch a photon.</noscript>
+    <footer>
+      <div class="project">
+        <p class="course"><span>CS 8803/4803</span> Computer Graphics in AI Era</p>
+        <a href="third-party-notices.txt" aria-label="Three.js and GLSL · Software credits">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+          Three.js + GLSL
+        </a>
       </div>
-      <figcaption>
-        <span class="light" aria-hidden="true"></span>
-        <span id="hint" role="status">Loading simulation…</span>
-        <noscript>Enable JavaScript to launch a photon.</noscript>
-        <div class="controls">
-          <button type="button" id="playback" aria-label="Pause simulation" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M6 4.5v15l13-7.5Z"/></svg>
-          </button>
-          <button type="button" id="expand" aria-label="Expand simulation">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="open" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="close" d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg>
-          </button>
-        </div>
-      </figcaption>
-    </figure>
+      <p class="credit">Created by <strong>Josh Hall</strong></p>
+    </footer>
   </main>
-  <footer class="wrap">
-    <p>CS 8803/4803 <span>·</span> Computer Graphics in AI Era</p>
-    <a href="third-party-notices.txt" aria-label="Three.js and GLSL · Software credits">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
-      Three.js + GLSL
-    </a>
-  </footer>
 </body>
 </html>

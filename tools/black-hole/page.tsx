@@ -5,7 +5,14 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 import vertexShader from "./vertex.glsl";
-import fragmentShader from "../../labs/black-hole/fragment.glsl";
+import submission from "../../labs/black-hole/fragment.glsl";
+
+// The assignment frames the disk relative to image height. On narrow screens
+// extend the visible sky above and below the original view. Only translate
+// screen coordinates, leaving the submitted ray and photon calculations alone.
+const frameHeight = (width: number, height: number) => Math.min(height, width / 1.48);
+const fragmentShader = "uniform float frameOffset;\n" +
+  submission.replaceAll("gl_FragCoord.xy", "(gl_FragCoord.xy - vec2(0., frameOffset))");
 
 type Controls = {
   playing: boolean;
@@ -16,10 +23,12 @@ type Controls = {
 
 const HW0 = ({ playing, onPlay, onReady, onError }: Controls) => {
   const { viewport, gl } = useThree();
+  const origin = useRef(new THREE.Vector2()).current;
 
   const uniforms = useRef({
     iTime: { value: 0 },
     iResolution: { value: new THREE.Vector2(0, 0) },
+    frameOffset: { value: 0 },
     iShot: { value: new THREE.Vector3(0, 0, -1) },
   }).current;
   // Pass the uniforms to Three's constructor. Fiber copies individual uniform
@@ -28,23 +37,28 @@ const HW0 = ({ playing, onPlay, onReady, onError }: Controls) => {
 
   useFrame((_, delta) => {
     if (playing) uniforms.iTime.value += delta;
-    uniforms.iResolution.value.set(gl.domElement.width, gl.domElement.height);
+    const { width, height } = gl.domElement;
+    const scale = frameHeight(width, height);
+    uniforms.iResolution.value.set(width, scale);
+    uniforms.frameOffset.value = (height - scale) / 2;
+    // Reproject the same launch point if the device rotates mid-flight.
+    const shot = uniforms.iShot.value;
+    if (shot.z >= 0) shot.set(origin.x * scale / width + 0.5, origin.y + 0.5, shot.z);
   });
 
   useEffect(() => {
     const canvas = gl.domElement;
     const shoot = (x: number, y: number) => {
-      uniforms.iShot.value.set(x, y, uniforms.iTime.value);
+      origin.set(x, y);
+      uniforms.iShot.value.z = uniforms.iTime.value;
       onPlay();
     };
-    const handleMouseDown = (event: MouseEvent) => {
-      if (event.button !== 0 && event.button !== 2) return;
+    const launch = (event: PointerEvent) => {
+      if (!event.isPrimary || (event.button !== 0 && event.button !== 2)) return;
       const rect = canvas.getBoundingClientRect();
-      const mouseX = event.clientX - rect.left;
-      const mouseY = event.clientY - rect.top;
-      const normalizedX = mouseX / rect.width;
-      const normalizedY = 1.0 - mouseY / rect.height;
-      shoot(normalizedX, normalizedY);
+      const scale = frameHeight(rect.width, rect.height);
+      shoot((event.clientX - rect.left - rect.width / 2) / scale,
+            (rect.top + rect.height / 2 - event.clientY) / scale);
     };
     const handleContextMenu = (event: MouseEvent) => {
       event.preventDefault();
@@ -52,24 +66,23 @@ const HW0 = ({ playing, onPlay, onReady, onError }: Controls) => {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        if (!event.repeat) shoot(0.12, 0.76);
+        if (!event.repeat) shoot(-0.64, 0.255);
       }
     };
-    // Taps synthesize a primary mousedown on release, while a scroll does not.
     canvas.tabIndex = 0;
     canvas.setAttribute("role", "button");
     canvas.setAttribute("aria-label", "Launch a photon from the left");
-    canvas.addEventListener("mousedown", handleMouseDown);
+    canvas.addEventListener("pointerdown", launch);
     canvas.addEventListener("contextmenu", handleContextMenu);
     canvas.addEventListener("keydown", handleKey);
     canvas.addEventListener("webglcontextlost", onError);
     return () => {
-      canvas.removeEventListener("mousedown", handleMouseDown);
+      canvas.removeEventListener("pointerdown", launch);
       canvas.removeEventListener("contextmenu", handleContextMenu);
       canvas.removeEventListener("keydown", handleKey);
       canvas.removeEventListener("webglcontextlost", onError);
     };
-  }, [gl, uniforms, onPlay, onError]);
+  }, [gl, uniforms, origin, onPlay, onError]);
 
   return (
     <mesh scale={[viewport.width, viewport.height, 1]} onAfterRender={onReady}>
@@ -84,6 +97,7 @@ export default function TestPage(controls: Controls) {
     <Canvas
       orthographic
       dpr={1}
+      resize={{ scroll: false, debounce: 0 }}
       camera={{ position: [0, 0, 6] }}
       frameloop={controls.playing ? "always" : "demand"}
       onCreated={({ gl }) => { gl.debug.onShaderError = controls.onError; }}

@@ -5,8 +5,9 @@ For installed Chrome, run python tools/check_black_hole.py --browser-channel chr
 """
 
 import argparse
+import math
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 # Let the page choose the WebGL version and context options, then read back
@@ -19,21 +20,64 @@ PROBE = """(() => {
     return context;
   };
   window.readFrame = () => {
-    const gl = document.querySelector('canvas').testGL;
+    const gl = document.querySelector('canvas')?.testGL;
     const program = gl?.getParameter(gl.CURRENT_PROGRAM);
     if (!program) return null;
     const read = name => gl.getUniform(program, gl.getUniformLocation(program, name));
     return {
       time: read('iTime'), shot: [...read('iShot')], resolution: [...read('iResolution')],
-      buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight]
+      offset: read('frameOffset'), buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight]
     };
   };
 })();"""
 
 
+def check_layout(page, width, height):
+    page.evaluate("document.fonts.ready")
+    top = page.locator("header").bounding_box()["height"]
+    canvas = page.locator("canvas").bounding_box()
+    assert canvas == {"x": 0, "y": top, "width": width, "height": height - top}, canvas
+    assert page.evaluate("""() => {
+        const root = document.documentElement;
+        return root.scrollWidth <= innerWidth && root.scrollHeight <= innerHeight;
+    }"""), (width, height)
+    copy = page.locator("header #copy")
+    credit = page.locator("footer .credit")
+    course = page.locator("footer").get_by_text("Computer Graphics in AI Era")
+    link = page.locator('footer a[href="third-party-notices.txt"]')
+    expect(copy).to_have_text("Copy link")
+    expect(credit).to_have_text("Created by Josh Hall")
+    expect(link).to_have_text("Three.js + GLSL")
+    for item in (copy, course, link, credit):
+        expect(item).to_be_visible()
+        expect(item).to_be_in_viewport(ratio=0.99)
+    box = credit.bounding_box()
+    assert box["x"] + box["width"] / 2 > width / 2 and box["y"] > height * .75, box
+    # The prompt spans the whole canvas. Measure the text, even after it fades.
+    assert page.evaluate("""() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector("#hint"));
+        const hint = range.getBoundingClientRect();
+        return [...document.querySelectorAll("footer p, footer a")].every(item => {
+            const r = item.getBoundingClientRect();
+            return hint.bottom < r.top || hint.right < r.left || hint.left > r.right;
+        });
+    }"""), f"Launch prompt overlaps credits at {width}×{height}"
+    return canvas
+
+
+def scene_shot(frame):
+    # The shader applies the scene aspect ratio around the horizontal midpoint.
+    x, y, fired = frame["shot"]
+    w, h = frame["resolution"]
+    return (x - .5) * w / h, y, fired
+
+
 def check(browser, url, mobile):
-    sizes = [(390, "tap"), (320, "tap")] if mobile else [(1024, "left"), (768, "right")]
-    page = browser.new_page(viewport={"width": sizes[0][0], "height": 800},
+    sizes = ([(390, 844, "tap"), (844, 335, "tap"), (844, 390, "tap"),
+              (320, 568, "tap"), (480, 320, "tap"), (375, 430, "tap")] if mobile
+             else [(1024, 800, "left"), (768, 800, "right")])
+    page = browser.new_page(viewport={"width": sizes[0][0], "height": sizes[0][1]},
                             is_mobile=mobile, has_touch=mobile)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -41,26 +85,33 @@ def check(browser, url, mobile):
     try:
         page.add_init_script(PROBE)
         page.goto(url)
-        canvas = page.locator("canvas")
-        assert canvas.count() == 1, "Expected a single simulation canvas."
-        previous_width = 0
-        for width, button in sizes:
-            page.set_viewport_size({"width": width, "height": 800})
-            canvas.scroll_into_view_if_needed()
-            before = page.wait_for_function("""previous => {
+        expect(page.locator("canvas")).to_have_count(1)
+        expect(page.locator("#playback, #expand")).to_have_count(0)
+        hint = page.locator("#hint")
+        previous = None
+        for width, height, button in sizes:
+            page.set_viewport_size({"width": width, "height": height})
+            before = page.wait_for_function("""([width, height, time]) => {
                 const frame = readFrame();
-                return frame?.time > 0 && frame.buffer[0] !== previous && frame;
-            }""", arg=previous_width).json_value()
-            if not previous_width:
+                return frame?.time > time && frame.buffer[0] === width &&
+                       frame.buffer[1] === height - document.querySelector("header").offsetHeight &&
+                       frame.resolution[0] === width && frame;
+            }""", arg=[width, height, previous["time"] if previous else 0]).json_value()
+            canvas = check_layout(page, width, height)
+            assert before["buffer"] == [width, canvas["height"]], before
+            if previous:
+                assert math.dist(scene_shot(before), scene_shot(previous)) < 1e-5, (previous, before)
+                expect(hint).to_have_css("opacity", "0")
+            else:
                 assert before["shot"][2] < 0, "The demo started with an active photon."
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
-            box = canvas.bounding_box()
-            assert box["x"] >= 0 and box["x"] + box["width"] <= width, box
+                action = "Tap" if mobile else "Click"
+                expect(hint).to_have_text(f"{action} to launch a photon")
+                expect(hint).to_have_css("opacity", "1")
+                expect(hint).to_be_in_viewport(ratio=0.99)
 
             # Exercise opposite sides of the canvas and the shader's bottom-up Y axis.
-            u, v = (.23, .31) if not previous_width else (.77, .69)
-            x = box["x"] + u * box["width"]
-            y = box["y"] + v * box["height"]
+            u, v = (.23, .31) if not previous else (.77, .69)
+            x, y = u * width, canvas["y"] + v * canvas["height"]
             if mobile:
                 page.touchscreen.tap(x, y)
             else:
@@ -70,12 +121,18 @@ def check(browser, url, mobile):
                 return frame?.time > before.time && frame.shot[2] > before.shot[2] && frame;
             }""", arg=before).json_value()
             sx, sy, fired = after["shot"]
-            assert after["resolution"] == after["buffer"], after
+            rw, rh = after["resolution"]
+            offset = after["offset"]
+            assert rw == width and abs(rh + 2 * offset - canvas["height"]) < .001, after
+            if canvas["height"] > width:
+                assert offset > 0, "Portrait framing should extend the sky above and below the disk."
             assert before["time"] <= fired <= after["time"], after
-            assert abs(sx - u) * box["width"] < 2 and abs(sy - (1 - v)) * box["height"] < 2, after
+            # Project the actual shader launch back into top-down viewport pixels.
+            assert abs(sx * rw - x) < 2 and abs(height - (offset + sy * rh) - y) < 2, after
+            expect(hint).to_have_css("opacity", "0")
             assert not errors, errors
-            print(f"{width}px {button} input passed at {sx:.3f}, {sy:.3f}.")
-            previous_width = after["buffer"][0]
+            print(f"{width}×{height} {button} input passed at {sx:.3f}, {sy:.3f}.")
+            previous = after
     finally:
         page.close()
 
