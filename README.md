@@ -34,7 +34,8 @@ The website ships plain HTML, CSS, JavaScript, and local assets. Ordinary editin
 | `wumbos.html`, `creamcheese.html`, `pocketlink.html` | Individual project information, approved artwork, and wishlist links |
 | `wumbos-cloud.js`, `assets/wumbos-cloud.frag` | Real-time volumetric cloud and lighting on the Wumbos teaser |
 | `wishlist.html`, `wishlist.js` | Select games and prepare an email signup request |
-| `support.html`, `privacy.html` | Studio contact information, game support, and privacy terms |
+| `profile.html`, `profile.css`, `profile.js` | Passkey handoff, optional sign-in and read-only Creamcheese x Phone backup summary |
+| `support.html`, `privacy.html`, `creamcheese-delete-account.html` | Studio contact information, game support, privacy and profile deletion |
 
 ## Waterfall
 
@@ -113,6 +114,26 @@ Each listed project has clickable artwork, linked titles, detail pages, and matc
 The wishlist picker prepares a `mailto:` message to the studio's existing address. Visitors must send that message to join; the site never claims an email was sent or a signup completed. A copyable message supports webmail, and direct email remains available without JavaScript. Selections are not persisted or transmitted by the site. Incoming wishlist requests are handled through the studio inbox.
 
 The **Join waitlist** link on the Creamcheese x Phone page opens `wishlist.html?game=creamcheese` with just that game selected.
+
+## Player profile
+
+The Creamcheese x Phone page and support guide link to `profile.html`. Build 100 and earlier keep the save on the phone. In supported versions, players start linking and recovery through **Settings → King Salmon Games**. The game opens the profile page with a public pairing reference. After confirming with a passkey, the player enters a short-lived code back in the game on that phone. Recovery requires access to the same passkey. Passkey sync depends on the provider and device settings.
+
+Opening the page directly lets players sign in to check a timestamp and totals. The site never receives a game session or full save. It clears the summary on sign-out, page exit or after five minutes.
+
+### Local checks
+
+Use Python Playwright and installed Chrome. `python3 tools/check_profile.py --browser-channel chrome` serves static files and mock responses entirely within the browser. It checks the waitlist, responsive layouts, disabled methods, email, Apple, Google and handoff consent.
+
+For the full passkey flow, start a disposable in-memory game API on loopback with `KSG_CLOUD_ENABLED=true` and `KSG_PASSKEYS_ENABLED=true`. Set `PORT` to its port and `SAMPLE` to the synthetic one-level Unity fixture from the game’s PlayMode tests. Use a fresh test service and no player data. The following command creates temporary game profiles and exercises both directions of the mobile handoff plus the website summary.
+
+```sh
+python3 tools/check_passkeys.py --port "$PORT" --sample "$SAMPLE"
+```
+
+The test intercepts the studio origin before navigation, serves static resources from disk and sends API requests only to 127.0.0.1. Chrome’s virtual authenticator exercises both native and legacy [WebAuthn JSON conversion](https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredential/toJSON). It checks rejection of a device-bound key, cancellation, the returned save and player, one-time verification, code hiding and summary expiration. Physical devices and actual provider sync require separate checks.
+
+Before publishing profile support, follow the [same-origin proxy and provider setup](tools/hosting/README.md#profile-sign-in) and verify in-game backup, privacy and deletion behavior against the release candidate.
 
 ## Artwork sources
 
