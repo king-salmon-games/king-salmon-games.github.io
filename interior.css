@@ -65,11 +65,11 @@
   border-bottom: 1px solid var(--inner-rule);
   background: radial-gradient(ellipse at 78% 51%, var(--art-glow) -85%, var(--inner-bg) 62%);
 }
-.wumbos-page { display: flex; flex-direction: column; min-height: 100svh; }
-.wumbos-page main { display: grid; flex: 1; }
-.wumbos-page .project-cover { --art-glow: #554977; display: grid; border-bottom: 0; }
-.wumbos-page .project-cover > .inner-shell { display: grid; grid-template-rows: auto 1fr; align-items: center; }
-.wumbos-page .project-summary { margin-bottom: 1.8rem; }
+:is(.wumbos-page, .creamcheese-page) { display: flex; flex-direction: column; min-height: 100svh; }
+:is(.wumbos-page, .creamcheese-page) main { display: grid; flex: 1; }
+:is(.wumbos-page, .creamcheese-page) .project-cover { display: grid; border-bottom: 0; }
+:is(.wumbos-page, .creamcheese-page) .project-cover > .inner-shell { display: grid; grid-template-rows: auto 1fr; align-items: center; }
+.wumbos-page .project-cover { --art-glow: #554977; }
 .creamcheese-page .project-cover { --art-glow: #30605a; }
 .pocketlink-page .project-cover { --art-glow: #654273; }
 .project-cover > .inner-shell { padding-block: clamp(20px,3vw,42px) clamp(52px,7vw,105px); }

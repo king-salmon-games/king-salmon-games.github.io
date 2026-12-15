@@ -112,7 +112,7 @@ Each listed project has clickable artwork, linked titles, detail pages, and matc
 
 The wishlist picker prepares a `mailto:` message to the studio's existing address. Visitors must send that message to join; the site never claims an email was sent or a signup completed. A copyable message supports webmail, and direct email remains available without JavaScript. Selections are not persisted or transmitted by the site. Incoming wishlist requests are handled through the studio inbox.
 
-CreamFly is linked from both the homepage Creamcheese x Phone section and its detail page. Its verified URL is `https://creamfly.kingsalmongames.chatgpt.site`; its existing invited-access policy is unchanged and disclosed next to the link.
+The **Join waitlist** link on the Creamcheese x Phone page opens `wishlist.html?game=creamcheese` with just that game selected.
 
 ## Artwork sources
 
@@ -128,7 +128,7 @@ The game imagery reuses artwork and development captures from the studio's sourc
 | `pocketlink-artwork.jpg` | `link-party`: `ios/LinkPartyApp/Assets.xcassets/AppIcon.appiconset/PocketLink-1024-v5.png` |
 | `wumbos-app-icon.jpg`, `gallery/wumbos.webp` | [Wumbos TestFlight marketing icon on Apple's CDN](https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2b/16/61/2b166106-10f8-ae72-f9d1-2eec0a3615e5/AppIcon-0-0-1x_U007emarketing-0-3-85-220.png/1024x1024bb.png), 1024 × 1024 |
 
-The Creamcheese x Phone page features the 60-second solo and multiplayer trailer from the `creamcheese` project's `artifacts/trailers/overtone-ascent-multiplayer-60s-20261119/` directory.
+The Creamcheese x Phone page uses the same artwork as its homepage card. The unused 60-second solo and multiplayer trailer comes from the `creamcheese` project's `artifacts/trailers/overtone-ascent-multiplayer-60s-20261119/` directory.
 
 The earlier `creamcheese-character.jpg` portrait is preserved as historical artwork and is no longer linked by active pages. The existing gameplay capture, trailer and trailer poster remain unchanged development records; their baked historical titles are not rewritten. Public page titles, accessible labels, sharing metadata and wishlist text use the exact current name `Creamcheese x Phone`; existing `creamcheese` routes and IDs remain stable.
 

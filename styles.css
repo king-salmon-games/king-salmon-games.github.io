@@ -152,9 +152,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .game-name h3 { font: 700 clamp(26px,2.2vw,39px)/1.11 var(--font-display); letter-spacing: -.01em; }
 .game-name:is(:hover, :focus-visible) { color: var(--accent); }
 .game-details > p { grid-column: 1; margin-top: 4px; color: var(--muted); font-size: 13px; }
-.creamfly { display: inline-flex; gap: 5px; align-items: center; margin-top: 12px; color: var(--ink); font-size: 12px; }
-.creamfly .icon { width: 12px; height: 12px; }
-.creamfly span { color: var(--muted); }
 .studio-block { margin-block-end: clamp(40px,5.2vw,84px); }
 .studio-panel { display: grid; grid-template-columns: minmax(200px, .8fr) 1.4fr; border-block: 1px solid var(--rule); padding-block: clamp(28px,3.5vw,56px); gap: clamp(32px,5vw,90px); align-items: start; }
 .studio-info > p { color: #c0c4c0; max-width: 54ch; margin-block: 0 16px; font-size: clamp(15px,1.15vw,18px); }
