@@ -154,12 +154,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .game-details > p { grid-column: 1; margin-top: 4px; color: var(--muted); font-size: 13px; }
 .studio-block { margin-block-end: clamp(40px,5.2vw,84px); }
 .studio-panel { display: grid; grid-template-columns: minmax(200px, .8fr) 1.4fr; border-block: 1px solid var(--rule); padding-block: clamp(28px,3.5vw,56px); gap: clamp(32px,5vw,90px); align-items: start; }
-.studio-info > p { color: #c0c4c0; max-width: 54ch; margin-block: 0 16px; font-size: clamp(15px,1.15vw,18px); }
-.studio-ai-link { position: relative; color: var(--accent); font-weight: 600; white-space: nowrap; }
-.studio-ai-link:hover { color: var(--accent-hover); }
-.studio-ai-link::before { content: ""; position: absolute; inset: -.42em -.48em; }
-.studio-ai-link::after { content: ""; display: inline-block; width: .39em; height: .39em; margin: 0 .13em .2em .32em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.studio-ai-link[aria-expanded="true"]::after { transform: translateY(.14em) rotate(225deg); }
+.studio-info > p { color: #c0c4c0; max-width: 54ch; margin-block: 0 16px; font-size: clamp(15px,1.15vw,18px); text-wrap: balance; }
+.studio-topics { display: inline-block; max-width: 100%; }
+.studio-link { position: relative; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.studio-link:hover { color: var(--accent-hover); }
+.studio-link::before { content: ""; position: absolute; inset: -.15em -.2em; }
+.studio-link::after { content: ""; display: inline-block; width: .39em; height: .39em; margin: 0 .2em .2em .32em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.studio-link[aria-expanded="true"]::after { transform: translateY(.14em) rotate(225deg); }
 .studio-note { max-width: 54ch; border-left: 2px solid var(--accent); padding-left: 1em; margin-bottom: 18px; color: #c0c4c0; font-size: clamp(14px,1.05vw,16px); }
 .studio-note[aria-hidden="true"], .studio-note:not(:target):not([aria-hidden]) { display: none; }
 .text-link { display: inline-flex; align-items: center; gap: 12px; color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 600; }

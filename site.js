@@ -29,27 +29,35 @@
     resizeMenu();
   }
 
-  const aiLink = document.querySelector('.studio-ai-link');
-  const aiNote = document.getElementById('studio-ai');
-  if (aiLink && aiNote) {
-    function showNote(open) {
-      aiLink.setAttribute('aria-expanded', String(open));
-      aiNote.setAttribute('aria-hidden', String(!open));
+  const studioLinks = document.querySelectorAll('.studio-link');
+  if (studioLinks.length) {
+    function showNote(hash) {
+      for (const link of studioLinks) {
+        const open = link.hash === hash;
+        link.setAttribute('aria-expanded', String(open));
+        const note = document.getElementById(link.getAttribute('aria-controls'));
+        note?.setAttribute('aria-hidden', String(!open));
+      }
     }
     function syncNote() {
-      showNote(location.hash === aiLink.hash);
+      showNote(location.hash);
     }
-    aiLink.setAttribute('role', 'button');
-    aiLink.addEventListener('click', event => {
-      event.preventDefault();
-      showNote(aiLink.getAttribute('aria-expanded') !== 'true');
-    });
-    aiLink.addEventListener('keydown', event => {
-      if (event.key === ' ') {
+    for (const link of studioLinks) {
+      link.setAttribute('role', 'button');
+      link.addEventListener('click', event => {
         event.preventDefault();
-        aiLink.click();
-      } else if (event.key === 'Escape') {
-        showNote(false);
+        showNote(link.getAttribute('aria-expanded') === 'true' ? '' : link.hash);
+      });
+      link.addEventListener('keydown', event => {
+        if (event.key === ' ') {
+          event.preventDefault();
+          if (!event.repeat) link.click();
+        }
+      });
+    }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && (event.target === document.body || event.target.closest('.studio-info'))) {
+        showNote('');
       }
     });
     window.addEventListener('hashchange', syncNote);
