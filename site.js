@@ -29,6 +29,33 @@
     resizeMenu();
   }
 
+  const aiLink = document.querySelector('.studio-ai-link');
+  const aiNote = document.getElementById('studio-ai');
+  if (aiLink && aiNote) {
+    function showNote(open) {
+      aiLink.setAttribute('aria-expanded', String(open));
+      aiNote.setAttribute('aria-hidden', String(!open));
+    }
+    function syncNote() {
+      showNote(location.hash === aiLink.hash);
+    }
+    aiLink.setAttribute('role', 'button');
+    aiLink.addEventListener('click', event => {
+      event.preventDefault();
+      showNote(aiLink.getAttribute('aria-expanded') !== 'true');
+    });
+    aiLink.addEventListener('keydown', event => {
+      if (event.key === ' ') {
+        event.preventDefault();
+        aiLink.click();
+      } else if (event.key === 'Escape') {
+        showNote(false);
+      }
+    });
+    window.addEventListener('hashchange', syncNote);
+    syncNote();
+  }
+
   const collection = document.querySelector('.collection');
   if (collection) {
     const track = collection.querySelector('.game-track');

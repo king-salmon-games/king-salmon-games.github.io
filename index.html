@@ -13,7 +13,7 @@
   <link rel="preload" as="font" href="assets/fonts/barlow-condensed-700.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/ui.svg" type="image/svg+xml">
   <script>document.documentElement.classList.add('js-home');</script>
-  <link rel="stylesheet" href="styles.css?v=26">
+  <link rel="stylesheet" href="styles.css?v=27">
   <link rel="stylesheet" href="river-light.css?v=3">
   <script defer src="river-moon.js?v=1"></script>
   <script src="river-light.js?v=3"></script>
@@ -38,7 +38,7 @@
     "description": "Independent studio creating Creamcheese x Phone, PocketLink, and Wumbos."
   }
   </script>
-  <script src="site.js?v=10" defer onerror="document.documentElement.classList.remove('js-home')"></script>
+  <script src="site.js?v=11" defer onerror="document.documentElement.classList.remove('js-home')"></script>
   <script type="module" src="water-surface.js?v=13"></script>
 </head>
 <body class="home-page" id="top">
@@ -129,7 +129,10 @@
       <div class="studio-panel">
         <h2 id="studio-heading">The studio</h2>
         <div class="studio-info">
-          <p>We’re King Salmon Games. We bring human imagination, engineering, and AI together to make games for people.</p>
+          <p>We’re King Salmon Games. We bring human imagination, engineering, and <a class="studio-ai-link" href="#studio-ai" aria-controls="studio-ai">AI</a> together to make games for people.</p>
+          <aside class="studio-note" id="studio-ai" aria-label="How we use AI">
+            <p>King Salmon Games uses AI throughout development, including for graphics and code. Our ideas come from people. We work iteratively, with a human involved at every step of verification.</p>
+          </aside>
           <a class="text-link" href="wishlist.html">Follow a project <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/ui.svg#arrow-right"></use></svg></a>
         </div>
       </div>
