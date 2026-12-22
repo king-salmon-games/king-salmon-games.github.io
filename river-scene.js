@@ -22,6 +22,12 @@ export const landscape = { width: 1717, height: 916, portraitLeft: 820, portrait
 export const sceneStartTime = 4;
 let assetPromise;
 
+// A permanent downgrade can release the retained CPU copies of the textures.
+// Context-loss recovery still uses the cache until the host retires the scene.
+export function discardRiverAssets() {
+  assetPromise = undefined;
+}
+
 async function fetchAsset(file) {
   const response = await fetch(new URL(file, root));
   if (!response.ok) throw new Error('Could not load ' + file);
@@ -86,8 +92,9 @@ function setFiltering(gl, wrap) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
 }
 
-export function openSceneContext(canvas) {
+export function openSceneContext(canvas, requireAcceleration = false) {
   return canvas.getContext('webgl', {
+    failIfMajorPerformanceCaveat: requireAcceleration,
     alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false
   });
 }

@@ -9,6 +9,8 @@ import argparse
 
 from playwright.sync_api import sync_playwright
 
+from river_test_driver import simulate_live_renderer
+
 
 # Keep the browser's real scheduling until the test simulates discarded callbacks.
 # Observe the time actually submitted to the GPU and the frame copied from the film.
@@ -70,6 +72,8 @@ def check(browser, url, mode):
                   if (type === 'webgl' && this.hasAttribute('data-water-surface')) return null;
                   return get.call(this, type, ...options);
                 };""")
+        else:
+            simulate_live_renderer(page)
         page.goto(url)
         page.evaluate("scrollTo({top: 112, behavior: 'instant'})")
         page.wait_for_function(f"{clock} > 0", timeout=30_000)

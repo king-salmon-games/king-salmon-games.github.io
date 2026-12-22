@@ -89,10 +89,10 @@ export async function mountMoon(hero) {
 
   function render() {
     clearTimeout(timer);
-    if (!inFrame || !onScreen || document.hidden || hero.hasAttribute('data-suspended')) return;
+    if (!inFrame || !onScreen || document.hidden || hero.hasAttribute('data-offscreen')) return;
     // The opening still was baked at 4 seconds. The GPU can slow or suspend
     // independently of the film. Use the clock of whichever layer is visible.
-    const time = surface.hasAttribute('data-ready') ? surface.riverSceneTime()
+    const time = surface.hasAttribute('data-ready') && !surface.hasAttribute('data-stale') ? surface.riverSceneTime()
       : 4 + (poster.classList.contains('film-ready') ? film.currentTime : 0);
     if (time !== lastTime) {
       lastTime = time;
@@ -114,7 +114,10 @@ export async function mountMoon(hero) {
       ctx.globalCompositeOperation = 'source-over';
       canvas.hidden = false;
     }
-    timer = setTimeout(render, 100);
+    if (!hero.hasAttribute('data-suspended') && (surface.hasAttribute('data-ready') ||
+        (poster.classList.contains('film-ready') && !film.paused))) {
+      timer = setTimeout(render, 100);
+    }
   }
 
   function register() {
@@ -147,6 +150,8 @@ export async function mountMoon(hero) {
     render();
   }).observe(hero);
   hero.addEventListener('river-lifecycle-change', render);
+  hero.addEventListener('river-film-change', render);
+  film.addEventListener('playing', render);
   surface.addEventListener('water-renderer-change', render);
   canvas.addEventListener('contextrestored', register);
 

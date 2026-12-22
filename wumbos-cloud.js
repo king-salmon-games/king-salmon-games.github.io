@@ -1,3 +1,5 @@
+import { frameBudget, suitableForLiveScene } from './scene-performance.js?v=1';
+
 const canvas = document.querySelector('.skyline-cloud');
 const control = document.querySelector('.cloud-motion');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,6 +41,7 @@ async function createRenderer(gl) {
       return response.text();
     }), atlas.decode(), rooftop.decode()
   ]);
+  if (unavailable || !onScreen || paused || reduced.matches || document.hidden) return null;
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
@@ -64,7 +67,7 @@ async function createRenderer(gl) {
 
 let gl, draw, frame, previous, elapsed = 0;
 let renderLimit = 896;
-let slowFrames = 0;
+const budget = frameBudget(22);
 let onScreen = false;
 let paused = false;
 let resize = true;
@@ -92,12 +95,11 @@ function render(now) {
 
 function animate(now) {
   if (!previous || now - previous >= 1000 / 30 - 1) {
-    if (previous && now - previous > 65) slowFrames++;
-    else slowFrames = Math.max(0, slowFrames - 1);
-    if (slowFrames >= 12 && renderLimit > 360) {
+    const action = budget.sample(now);
+    if (action === 'stop' || (action === 'reduce' && renderLimit <= 360)) return fallback();
+    if (action === 'reduce') {
       renderLimit = Math.max(360, Math.round(canvas.width * .75));
       resize = true;
-      slowFrames = 0;
     }
     try {
       render(now);
@@ -110,13 +112,16 @@ function animate(now) {
 }
 
 function fallback() {
+  if (unavailable) return;
   unavailable = true;
   sync();
+  if (gl && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
 }
 
 async function sync() {
   cancelAnimationFrame(frame);
   previous = 0;
+  budget.reset();
   if (unavailable || reduced.matches) {
     canvas.removeAttribute('data-live');
     control.hidden = true;
@@ -130,8 +135,8 @@ async function sync() {
   if (!draw) {
     starting = true;
     try {
-      gl = canvas.getContext('webgl2', { antialias: false, alpha: true, depth: false, powerPreference: 'low-power' });
-      if (!gl) throw new Error('WebGL 2 unavailable');
+      gl = canvas.getContext('webgl2', { antialias: false, alpha: true, depth: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
+      if (!suitableForLiveScene(gl)) throw new Error('WebGL 2 unavailable');
       draw = await createRenderer(gl);
     } catch {
       // The poster is a complete, accessible scene even with no GPU.
@@ -154,7 +159,8 @@ canvas.addEventListener('webglcontextlost', fallback);
 document.addEventListener('visibilitychange', sync);
 reduced.addEventListener('change', sync);
 new ResizeObserver(() => { resize = true; }).observe(canvas);
-new IntersectionObserver(([entry]) => {
-  onScreen = entry.isIntersecting;
+window.addEventListener('pageshow', sync);
+new IntersectionObserver(entries => {
+  onScreen = entries[entries.length - 1].isIntersecting;
   sync();
 }).observe(canvas.parentElement);

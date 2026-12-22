@@ -99,159 +99,246 @@
 
   const water = document.querySelector('[data-river-water]');
   if (!water) return;
+  if (!water.dataset.desktop) {
+    // Older cached HTML already has native autoplay sources.
+    return;
+  }
 
-  const surface = document.querySelector('[data-water-surface]');
   const hero = water.closest('.river-hero');
+  const surface = hero.querySelector('[data-water-surface]');
   const poster = hero.querySelector('.scene-poster');
-  let resumeCheck;
-  let revealFrame;
-  function active() {
-    return !document.hidden && !hero.hasAttribute('data-suspended');
+  const control = hero.querySelector('[data-river-motion]');
+  const portrait = matchMedia('(max-width: 680px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const preference = 'ksg.waterfall.paused';
+  let paused = reduced.matches || navigator.connection?.saveData === true ||
+    new URLSearchParams(location.search).get('motion') === 'off';
+  try { paused ||= localStorage.getItem(preference) === '1'; } catch { /* Private storage. */ }
+
+  let visible = false, frozen = false, unavailable = false;
+  // The Games link leaves 24px of the hero above the section. That sliver
+  // shouldn't keep a full renderer and decoder running.
+  const topInset = 32;
+  const destination = document.getElementById(location.hash.slice(1));
+  let landing = !!destination?.closest('.collection, .studio-block, .contact-block');
+  let resumeAt = 0, revealFrame, checkTimer;
+  let failures = 0, lastTime = 0, lastQuality, choppy = 0;
+  const active = () => !document.hidden && !hero.hasAttribute('data-suspended');
+  const live = () => surface.hasAttribute('data-ready');
+  const needsFilm = () => active() && !live() && !unavailable;
+
+  function updateControl() {
+    if (!control) return;
+    const stopped = paused || (unavailable && !live());
+    control.hidden = false;
+    control.toggleAttribute('data-paused', stopped);
+    control.setAttribute('aria-label', stopped ? 'Play waterfall' : 'Pause waterfall');
   }
-  function heroInView() {
-    const bounds = hero.getBoundingClientRect();
-    return bounds.bottom > 0 && bounds.top < document.documentElement.clientHeight;
-  }
-  function revealFilm() {
+
+  function cancelReveal() {
     if (revealFrame !== undefined) water.cancelVideoFrameCallback(revealFrame);
     revealFrame = undefined;
-    if (poster.classList.contains('film-ready') || water.readyState < 2) return;
+  }
+
+  function revealFilm() {
+    if (!needsFilm() || revealFrame !== undefined || water.readyState < 2 ||
+        poster.classList.contains('film-ready')) return;
     const source = water.currentSrc;
     function reveal() {
       revealFrame = undefined;
-      if (water.currentSrc === source && water.readyState >= 2 && !water.seeking) {
+      if (needsFilm() && water.currentSrc === source && water.readyState >= 2 && !water.seeking) {
         poster.classList.add('film-ready');
+        hero.dispatchEvent(new Event('river-film-change'));
       }
     }
     if (water.requestVideoFrameCallback) revealFrame = water.requestVideoFrameCallback(reveal);
     else reveal();
   }
+
+  function showPoster() {
+    cancelReveal();
+    poster.classList.remove('film-ready');
+    hero.dispatchEvent(new Event('river-film-change'));
+  }
+
   function videoUnavailable() {
-    if (water.error) poster.classList.remove('film-ready');
+    if (unavailable) return;
+    unavailable = true;
+    clearInterval(checkTimer);
     water.setAttribute('data-needs-renderer', '');
+    water.pause();
+    showPoster();
     water.dispatchEvent(new Event('river-video-unavailable'));
+    updateControl();
   }
-  water.addEventListener('loadeddata', revealFilm);
-  water.addEventListener('seeked', revealFilm);
-  water.addEventListener('error', videoUnavailable);
-  water.addEventListener('playing', () => {
-    water.removeAttribute('data-needs-renderer');
-    revealFilm();
-  });
-  if (water.readyState >= 2) revealFilm();
-  const gestures = ['click', 'touchend', 'keydown'];
-  function listenForGesture(needed) {
-    for (const type of gestures) {
-      if (needed) {
-        document.addEventListener(type, onGesture, { capture: true, passive: true });
-      } else {
-        document.removeEventListener(type, onGesture, true);
-      }
+
+  function startWaterfall() {
+    if (!needsFilm()) {
+      water.pause();
+      return;
     }
-  }
-  async function startWaterfall() {
-    if (!active() || surface?.hasAttribute('data-ready')) {
-      // Leave its last frame underneath the opaque canvas during the handoff.
-      if (!water.paused) water.pause();
-    } else if (water.paused) {
-      try {
-        await water.play();
-      } catch (error) {
-        if (active() && water.paused && (error.name === 'NotAllowedError' || error.name === 'NotSupportedError')) {
+    const path = portrait.matches ? water.dataset.mobile : water.dataset.desktop;
+    const source = new URL(path, document.baseURI).href;
+    if (water.src !== source) {
+      resumeAt = water.currentTime;
+      showPoster();
+      water.src = source;
+      lastQuality = undefined;
+      failures = choppy = 0;
+    }
+    if (water.paused) {
+      water.play()?.catch(error => {
+        if (error.name !== 'AbortError' && water.src === source && needsFilm() && water.paused) {
           videoUnavailable();
         }
+      });
+    }
+  }
+
+  // Recover discarded callbacks and a decoder reporting "playing" with a
+  // stopped clock. A single buffering hitch or seek is not a permanent failure.
+  function checkProgress() {
+    if (!active()) return;
+    hero.dispatchEvent(new Event('river-check-frames'));
+    if (!needsFilm()) return;
+    if (water.currentTime > 0 && !poster.classList.contains('film-ready')) {
+      cancelReveal();
+      revealFilm();
+    }
+    if (water.currentTime === lastTime) {
+      // Give cold downloads and range seeks more time than a stuck decoder.
+      // The poster and all links remain usable throughout.
+      const buffering = water.readyState < 3 || water.seeking;
+      if (++failures >= (buffering ? 8 : 3)) return videoUnavailable();
+      if (failures === 1 && !buffering) {
+        water.pause();
+        startWaterfall();
+      }
+    } else {
+      failures = 0;
+    }
+    lastTime = water.currentTime;
+
+    // If decoding is overloaded, drop only the extra pool strip first. Keep
+    // the full-size film and lighting unless playback is still badly impaired.
+    const q = water.getVideoPlaybackQuality?.();
+    if (q && lastQuality && !water.seeking) {
+      const count = q.totalVideoFrames - lastQuality.totalVideoFrames;
+      const lost = q.droppedVideoFrames - lastQuality.droppedVideoFrames;
+      choppy = count >= 12 && lost > count * .2 ? choppy + 1 : 0;
+      if (choppy >= 2) {
+        if (hero.hasAttribute('data-simple-pool')) return videoUnavailable();
+        hero.setAttribute('data-simple-pool', '');
+        hero.dispatchEvent(new Event('river-film-change'));
+        choppy = 0;
       }
     }
-    listenForGesture(active() && !surface?.hasAttribute('data-ready') && water.paused);
+    lastQuality = q;
   }
-  function onGesture(event) {
-    if (event.isTrusted) startWaterfall();
+
+  function syncPlayback() {
+    clearInterval(checkTimer);
+    cancelReveal();
+    failures = choppy = 0;
+    lastTime = water.currentTime;
+    lastQuality = undefined;
+    updateControl();
+    startWaterfall();
+    if (!active()) return;
+    revealFilm();
+    // One wake check also repairs a discarded WebGL animation callback.
+    if (needsFilm()) checkTimer = setInterval(checkProgress, 1200);
+    else if (live()) checkTimer = setTimeout(checkProgress, 1200);
   }
-  // Some decoders pause during the seek back to the opening frame of a loop.
-  water.addEventListener('seeked', () => {
-    if (water.loop && water.paused && water.currentTime < 0.1 && active() &&
-        !surface?.hasAttribute('data-ready')) startWaterfall();
+
+  function reconcile(force = false) {
+    const offscreen = document.hidden || frozen || landing || !visible;
+    const suspended = offscreen || paused;
+    const viewChanged = hero.hasAttribute('data-offscreen') !== offscreen;
+    hero.toggleAttribute('data-offscreen', offscreen);
+    const changed = hero.hasAttribute('data-suspended') !== suspended;
+    if (!force && !changed && !viewChanged) return;
+    hero.toggleAttribute('data-suspended', suspended);
+    hero.dispatchEvent(new Event('river-lifecycle-change'));
+    syncPlayback();
+  }
+
+  control?.addEventListener('click', () => {
+    paused = !(paused || (unavailable && !live()));
+    try {
+      if (paused) localStorage.setItem(preference, '1');
+      else localStorage.removeItem(preference);
+    } catch { /* Apply the choice for this page only. */ }
+    if (!paused && unavailable && !live()) {
+      unavailable = false;
+      water.removeAttribute('data-needs-renderer');
+      if (water.error || water.readyState < 2) water.load();
+    }
+    reconcile(true);
   });
-  // A browser can deliver its background pause after the page is visible again.
-  water.addEventListener('pause', () => {
-    if (active() && water.paused && !water.error && !surface?.hasAttribute('data-ready') &&
-        heroInView()) startWaterfall();
+  reduced.addEventListener('change', event => {
+    if (event.matches) {
+      paused = true;
+      reconcile(true);
+    }
   });
-  // Some browsers select a video source before the mobile viewport settles.
-  const mobileSource = water.querySelector('source[media]');
-  const desktopSource = water.querySelector('source:not([media])');
-  const portrait = window.matchMedia(mobileSource.media);
-  let resumeAt = 0;
   water.addEventListener('loadedmetadata', () => {
     if (resumeAt > 0 && Number.isFinite(water.duration) && water.duration > 0) {
       water.currentTime = resumeAt % water.duration;
     }
     resumeAt = 0;
   });
-  function selectWaterfall() {
-    const source = portrait.matches ? mobileSource.src : desktopSource.src;
-    if ((water.src || water.currentSrc) !== source) {
-      resumeAt = water.currentTime;
-      poster.classList.remove('film-ready');
-      water.src = source;
+  water.addEventListener('error', () => { if (water.error) videoUnavailable(); });
+  water.addEventListener('playing', () => {
+    if (!needsFilm()) water.pause();
+    else revealFilm();
+  });
+  water.addEventListener('seeked', revealFilm);
+  water.addEventListener('pause', () => {
+    if (needsFilm() && water.paused && !water.error) startWaterfall();
+  });
+  surface.addEventListener('water-renderer-change', syncPlayback);
+  portrait.addEventListener('change', () => {
+    // The packed detail strip belongs to the previous aspect ratio. Never
+    // stretch it into view if the media is paused during rotation.
+    showPoster();
+    if (live() || surface.hasAttribute('data-water-layer')) surface.setAttribute('data-stale', '');
+    syncPlayback();
+  });
+
+  function suspend() {
+    frozen = true;
+    reconcile();
+  }
+  function restore(event) {
+    frozen = false;
+    const bounds = hero.getBoundingClientRect();
+    visible = bounds.bottom > topInset && bounds.top < document.documentElement.clientHeight;
+    // Initial pageshow can arrive well after the observer started the film.
+    // Don't restart its buffering grace period or reset the frame budget.
+    reconcile(event?.type !== 'pageshow' || event.persisted);
+  }
+  document.addEventListener('visibilitychange', () => document.hidden ? suspend() : restore());
+  document.addEventListener('freeze', suspend);
+  document.addEventListener('resume', restore);
+  window.addEventListener('pagehide', suspend);
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('focus', restore);
+  if (window.IntersectionObserver) new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    reconcile();
+  }, { rootMargin: `-${topInset}px 0px 0px` }).observe(hero);
+  if (landing) {
+    // Fragment navigation may animate from the top after the initial paint.
+    // Wait for it to settle before starting either the film or the simulation.
+    function landed() {
+      if (!landing) return;
+      landing = false;
+      document.removeEventListener('scrollend', landed);
+      if (!frozen) restore();
     }
-    startWaterfall();
+    document.addEventListener('scrollend', landed);
+    setTimeout(landed, 1200);
   }
-  surface?.addEventListener('water-renderer-change', startWaterfall);
-  portrait.addEventListener('change', selectWaterfall);
-  function checkRestoredPlayback(retried = false) {
-    if (!heroInView()) return;
-    const time = water.currentTime;
-    const source = water.currentSrc;
-    resumeCheck = setTimeout(() => {
-      if (!active() || !heroInView()) return;
-      // Some browsers discard callbacks shortly after pageshow. Let each
-      // renderer check for actual progress before replacing its pending work.
-      hero.dispatchEvent(new Event('river-check-frames'));
-      revealFilm();
-      if (surface?.hasAttribute('data-ready') ||
-          water.currentSrc !== source || water.seeking || water.readyState < 3 ||
-          water.currentTime !== time) return;
-      if (retried) {
-        videoUnavailable();
-        return;
-      }
-      // A suspended decoder can still report "playing" with a stopped clock.
-      // Reopen playback at its current frame before trying the GPU fallback.
-      water.pause();
-      startWaterfall();
-      checkRestoredPlayback(true);
-    }, 1200);
-  }
-  function suspendRiver() {
-    if (hero.hasAttribute('data-suspended')) return;
-    clearTimeout(resumeCheck);
-    hero.setAttribute('data-suspended', '');
-    water.pause();
-    hero.dispatchEvent(new Event('river-lifecycle-change'));
-  }
-  function restoreRiver() {
-    if (document.hidden) return;
-    clearTimeout(resumeCheck);
-    hero.removeAttribute('data-suspended');
-    hero.dispatchEvent(new Event('river-lifecycle-change'));
-    selectWaterfall();
-    revealFilm();
-    checkRestoredPlayback();
-  }
-  document.addEventListener('visibilitychange', () => document.hidden ? suspendRiver() : restoreRiver());
-  document.addEventListener('freeze', suspendRiver);
-  document.addEventListener('resume', restoreRiver);
-  window.addEventListener('pagehide', suspendRiver);
-  window.addEventListener('pageshow', restoreRiver);
-  window.addEventListener('focus', restoreRiver);
-  new IntersectionObserver(entries => {
-    if (entries[entries.length - 1].isIntersecting && active() && !surface?.hasAttribute('data-ready')) {
-      startWaterfall();
-      clearTimeout(resumeCheck);
-      checkRestoredPlayback();
-    }
-  }).observe(hero);
-  listenForGesture(true);
-  selectWaterfall();
+  updateControl();
 })();

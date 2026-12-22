@@ -1,6 +1,7 @@
 // The native film carries two renders of the same pool at each timestamp.
 // Present its detailed strip over the matching water in the visible frame.
 export function setupPoolDetail(hero, film, surface) {
+  const poster = hero.querySelector('.scene-poster');
   const layer = hero.querySelector('.film-pool');
   const overlay = hero.querySelector('.hero-overlay');
   const explore = overlay.querySelector('.explore-link');
@@ -28,6 +29,7 @@ export function setupPoolDetail(hero, film, surface) {
     // WebKit can expose a scaled decoded frame. Check its aspect ratio and
     // use normalized source rows so both the native and scaled raster align.
     return detail > 0 && visible && !document.hidden && !hero.hasAttribute('data-suspended') &&
+      !hero.hasAttribute('data-simple-pool') && poster.classList.contains('film-ready') &&
       !surface.hasAttribute('data-ready') && !surface.hasAttribute('data-water-layer') &&
       !film.seeking && film.readyState >= 2 && film.videoWidth > 0 &&
       Math.abs(film.videoHeight - film.videoWidth * packedHeight / filmWidth) <= 2;
@@ -108,12 +110,13 @@ export function setupPoolDetail(hero, film, surface) {
     syncCopy();
   }).observe(hero);
   window.addEventListener('scroll', () => {
-    if (!scrollFrame) scrollFrame = requestAnimationFrame(readScroll);
+    if (visible && !document.hidden && !scrollFrame) scrollFrame = requestAnimationFrame(readScroll);
   }, { passive: true });
   for (const event of ['loadeddata', 'emptied', 'playing', 'pause', 'seeking', 'seeked', 'error']) {
     film.addEventListener(event, syncCopy);
   }
   surface.addEventListener('water-renderer-change', syncCopy);
+  hero.addEventListener('river-film-change', syncCopy);
   function restoreCopy() {
     // A saved page can retain callback IDs after the decoder or compositor
     // discards the callbacks themselves. Re-arm from the current media frame.
@@ -121,7 +124,10 @@ export function setupPoolDetail(hero, film, surface) {
     scrollFrame = 0;
     stopCopy();
     lastTime = -1;
-    if (hero.hasAttribute('data-suspended') || document.hidden) return;
+    if (hero.hasAttribute('data-suspended') || document.hidden) {
+      layer.removeAttribute('data-frame');
+      return;
+    }
     const bounds = hero.getBoundingClientRect();
     visible = bounds.bottom > 0 && bounds.top < document.documentElement.clientHeight;
     configure();

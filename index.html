@@ -13,10 +13,10 @@
   <link rel="preload" as="font" href="assets/fonts/barlow-condensed-700.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/ui.svg" type="image/svg+xml">
   <script>document.documentElement.classList.add('js-home');</script>
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=29">
   <link rel="stylesheet" href="river-light.css?v=3">
   <script defer src="river-moon.js?v=1"></script>
-  <script src="river-light.js?v=3"></script>
+  <script src="river-light.js?v=4"></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="King Salmon Games">
   <meta property="og:title" content="King Salmon Games">
@@ -38,8 +38,8 @@
     "description": "Independent studio creating Creamcheese x Phone, PocketLink, and Wumbos."
   }
   </script>
-  <script src="site.js?v=12" defer onerror="document.documentElement.classList.remove('js-home')"></script>
-  <script type="module" src="water-surface.js?v=13"></script>
+  <script src="site.js?v=13" defer onerror="document.documentElement.classList.remove('js-home')"></script>
+  <script type="module" src="water-surface.js?v=14"></script>
 </head>
 <body class="home-page" id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -59,17 +59,16 @@
     </div>
   </header>
   <main id="main">
-    <section class="river-hero" aria-labelledby="hero-title">
+    <section class="river-hero" data-suspended aria-labelledby="hero-title">
       <picture class="scene-poster">
         <source media="(max-width: 680px)" srcset="assets/river-scene/river-start-mobile.webp?v=8">
         <img src="assets/river-scene/river-start-desktop.webp?v=8" width="1600" height="854" alt="" fetchpriority="high">
       </picture>
       <div class="river-film" aria-hidden="true">
         <div class="film-frame">
-          <video data-river-water autoplay muted playsinline loop disablepictureinpicture disableremoteplayback>
-            <source media="(max-width: 680px)" src="assets/river-scene/river-pool-mobile.mp4?v=6" type="video/mp4">
-            <source src="assets/river-scene/river-pool-desktop.mp4?v=6" type="video/mp4">
-          </video>
+          <video data-river-water preload="none" muted playsinline loop disablepictureinpicture disableremoteplayback
+            data-mobile="assets/river-scene/river-pool-mobile.mp4?v=6"
+            data-desktop="assets/river-scene/river-pool-desktop.mp4?v=6"></video>
           <canvas class="film-pool"></canvas>
         </div>
       </div>
@@ -85,6 +84,12 @@
           </div>
         </div>
       </div>
+      <button type="button" class="river-motion" data-river-motion aria-label="Pause waterfall" hidden>
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false" stroke="currentColor">
+          <path class="icon-pause" d="M6 4v12M14 4v12" stroke-width="4" stroke-linecap="round"/>
+          <path class="icon-play" d="M5 3.5v13L16.5 10Z" fill="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </button>
     </section>
     <section class="collection shell" id="games" aria-labelledby="games-heading">
       <div class="collection-heading">

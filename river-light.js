@@ -124,13 +124,13 @@
     const ambient = 'rgb(' + colors[0].map(Math.round).join(',') + ')';
     if (surface) surface.style.backgroundColor = ambient;
     else document.documentElement.style.setProperty('--river-ambient', ambient);
-    if (document.hidden) return;
+    if (document.hidden || surface?.parentElement.hasAttribute('data-offscreen')) return;
     if (zones && context) paint(sun, colors);
     if (moonView) {
       moonView.update(sun.altitude, moon);
     } else if (surface && moon?.altitude > 0 && !loadingMoon) {
       loadingMoon = true;
-      import('./moon-disc.js?v=2').then(async ({ mountMoon }) => {
+      import('./moon-disc.js?v=3').then(async ({ mountMoon }) => {
         moonView = await mountMoon(surface.parentElement);
         if (moonView) refresh();
       }).catch(() => {}).finally(() => { loadingMoon = false; });
@@ -159,6 +159,7 @@
       mask.src = 'assets/river-scene/solar-zones.png?v=1';
       surface.addEventListener('contextrestored', refresh);
     }
+    surface.parentElement.addEventListener('river-lifecycle-change', refresh);
     portrait.addEventListener('change', refresh);
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('pageshow', refresh);

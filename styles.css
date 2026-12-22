@@ -81,7 +81,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .scene-poster, .scene-poster img, .river-film, [data-water-surface] { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene-poster img { object-fit: cover; object-position: 50% var(--scene-top, var(--scene-anchor)); }
 .scene-poster { z-index: -5; }
-.js-home .scene-poster:not(.film-ready) { z-index: -3; pointer-events: none; }
+.scene-poster:not(.film-ready) { z-index: -3; pointer-events: none; }
 .river-film { z-index: -4; pointer-events: none; container-type: size; overflow: hidden; }
 /* Fit the visible composition to the hero. The same video frame carries the
    more detailed pool below that composition, outside this clipped box. */
@@ -92,6 +92,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 [data-water-surface] { z-index: -2; opacity: 0; pointer-events: none; transition: opacity .25s linear; }
 [data-water-surface][data-ready] { opacity: 1; transition: opacity .16s linear; }
 [data-water-surface][data-water-layer] { opacity: 1; transition: opacity .4s linear; }
+[data-water-surface][data-stale] { opacity: 0; transition: none; }
 .hero-overlay { position: relative; height: 100%; background: linear-gradient(90deg, rgba(6,13,15,.68),rgba(6,13,15,.47) 25%,rgba(6,13,15,.05) 58%,transparent 76%), linear-gradient(0deg,rgba(7,13,16,.8),transparent 23%,transparent 88%,rgba(7,13,16,.12)); }
 .hero-inner { height: 100%; display: flex; align-items: center; }
 .hero-copy { position: relative; padding-bottom: 24px; }
@@ -105,6 +106,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .explore-link:hover { background: var(--accent-hover); transform: translateY(-2px); }
 }
 .explore-link .icon { width: 16px; height: 16px; }
+.river-motion {
+  --inset: min(var(--gutter), 32px);
+  position: absolute; z-index: 1; right: var(--inset); bottom: var(--inset);
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid #f3f1e980; border-radius: 50%; background: #0d1012bf;
+  transition: border-color .2s, background .2s;
+}
+.river-motion:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--paper); }
+.river-motion:focus-visible { box-shadow: 0 0 0 6px var(--paper); }
+.river-motion:not([data-paused]) .icon-play, .river-motion[data-paused] .icon-pause { display: none; }
 
 @keyframes reveal-waterfall { from { opacity: 1; } to { opacity: 0; } }
 @keyframes hide-explore-link { from { visibility: visible; } to { visibility: hidden; } }

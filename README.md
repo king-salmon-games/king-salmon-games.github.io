@@ -61,6 +61,18 @@ The night sky uses the Moon’s local altitude, azimuth, phase and pole orientat
 
 On desktop, WebGL takes over at the film's current playhead and targets 30 fps. It repaints the full landscape whenever the drawing buffer changes size and limits the simulation step after a dropped frame. The film also covers GPU interruptions and sustained slow rendering. On touch devices WebGL can take over if video playback fails.
 
+The homepage paints the still first. Known software renderers and browsers without suitable WebGL skip the simulation assets. `scene-performance.js` also checks actual frame intervals on the river and Wumbos cloud. The river can reduce resolution or switch to the film. If the decoder falls behind, the page drops the extra pool detail first and keeps a lit still as the final fallback. Motion pauses out of view and in hidden tabs.
+
+The waterfall control remembers a pause on this browser. Reduced motion, data saving and the [still link](https://kingsalmongames.com/?motion=off) start with the still without downloading the film or simulation. Visitors can press Play to start the waterfall.
+
+With the local preview running on port 4173, run these checks using Python Playwright and Chrome. The framing and resume checks simulate a capable renderer on test hosts while running the real shaders. The modes check also exercises unmodified software detection, failed media and slow rendering.
+
+```sh
+python3 tools/check_river_modes.py --browser-channel chrome
+python3 tools/check_river_framing.py --browser-channel chrome
+python3 tools/check_river_resume.py --browser-channel chrome
+```
+
 The original landscape is `assets/river-scene/river-desktop.webp` (1717 × 916). The portrait crop uses columns 820–1552. From the checkout root, rebuild the assets affected by your edits.
 
 | Change | Command | Offline dependencies |

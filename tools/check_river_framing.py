@@ -8,6 +8,8 @@ import argparse
 
 from playwright.sync_api import sync_playwright
 
+from river_test_driver import simulate_live_renderer
+
 # Read the crop actually submitted to the last onscreen WebGL pass. The native
 # film is independently measured from the fitted frame's four corners.
 MEASURE = """() => {
@@ -63,12 +65,14 @@ def main():
         browser = playwright.chromium.launch(channel=args.browser_channel, args=["--enable-unsafe-swiftshader"])
         try:
             desktop = browser.new_page(viewport={"width": 1536, "height": 730})
+            simulate_live_renderer(desktop)
             desktop.goto(args.url)
             check(desktop, 1536, 730)
             check(desktop, 1200, 960, full_height=True)
             check(desktop, 1366, 650)
             desktop.close()
             phone = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+            simulate_live_renderer(phone)
             phone.goto(args.url)
             check(phone, 390, 844, full_height=True)
         finally:
