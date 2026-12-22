@@ -106,16 +106,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .explore-link:hover { background: var(--accent-hover); transform: translateY(-2px); }
 }
 .explore-link .icon { width: 16px; height: 16px; }
-.river-motion {
-  --inset: min(var(--gutter), 32px);
-  position: absolute; z-index: 1; right: var(--inset); bottom: var(--inset);
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  border: 1px solid #f3f1e980; border-radius: 50%; background: #0d1012bf;
-  transition: border-color .2s, background .2s;
-}
-.river-motion:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--paper); }
-.river-motion:focus-visible { box-shadow: 0 0 0 6px var(--paper); }
-.river-motion:not([data-paused]) .icon-play, .river-motion[data-paused] .icon-pause { display: none; }
 
 @keyframes reveal-waterfall { from { opacity: 1; } to { opacity: 0; } }
 @keyframes hide-explore-link { from { visibility: visible; } to { visibility: hidden; } }

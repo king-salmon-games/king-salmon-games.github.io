@@ -104,13 +104,6 @@
   visibility: hidden; pointer-events: none; background-size: 100% 100%; border-radius: 2px;
 }
 .skyline-cloud[data-live] { visibility: visible; }
-.cloud-motion {
-  position: absolute; right: 10px; top: 10px; display: grid; place-items: center;
-  width: 40px; height: 40px; padding: 0; border-radius: 50%;
-  color: white; background: #0b10139c; border: 1px solid #ffffff54;
-}
-.cloud-motion:hover { background: #0b1013e6; }
-.cloud-motion[data-paused] .pause, .cloud-motion:not([data-paused]) .play { display: none; }
 .cover-art figcaption { display: flex; align-items: center; gap: .65rem; margin-top: .85rem; color: var(--inner-muted); font-size: .62rem; }
 .cover-art figcaption::before { content: ""; width: 1.5rem; border-top: 1px solid var(--inner-rule); }
 .wumbos-page .cover-art figcaption {

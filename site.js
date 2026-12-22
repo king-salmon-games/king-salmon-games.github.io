@@ -107,13 +107,8 @@
   const hero = water.closest('.river-hero');
   const surface = hero.querySelector('[data-water-surface]');
   const poster = hero.querySelector('.scene-poster');
-  const control = hero.querySelector('[data-river-motion]');
   const portrait = matchMedia('(max-width: 680px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const preference = 'ksg.waterfall.paused';
-  let paused = reduced.matches || navigator.connection?.saveData === true ||
-    new URLSearchParams(location.search).get('motion') === 'off';
-  try { paused ||= localStorage.getItem(preference) === '1'; } catch { /* Private storage. */ }
 
   let visible = false, frozen = false, unavailable = false;
   // The Games link leaves 24px of the hero above the section. That sliver
@@ -126,14 +121,6 @@
   const active = () => !document.hidden && !hero.hasAttribute('data-suspended');
   const live = () => surface.hasAttribute('data-ready');
   const needsFilm = () => active() && !live() && !unavailable;
-
-  function updateControl() {
-    if (!control) return;
-    const stopped = paused || (unavailable && !live());
-    control.hidden = false;
-    control.toggleAttribute('data-paused', stopped);
-    control.setAttribute('aria-label', stopped ? 'Play waterfall' : 'Pause waterfall');
-  }
 
   function cancelReveal() {
     if (revealFrame !== undefined) water.cancelVideoFrameCallback(revealFrame);
@@ -169,7 +156,6 @@
     water.pause();
     showPoster();
     water.dispatchEvent(new Event('river-video-unavailable'));
-    updateControl();
   }
 
   function startWaterfall() {
@@ -242,7 +228,6 @@
     failures = choppy = 0;
     lastTime = water.currentTime;
     lastQuality = undefined;
-    updateControl();
     startWaterfall();
     if (!active()) return;
     revealFilm();
@@ -253,7 +238,7 @@
 
   function reconcile(force = false) {
     const offscreen = document.hidden || frozen || landing || !visible;
-    const suspended = offscreen || paused;
+    const suspended = offscreen || reduced.matches || navigator.connection?.saveData === true;
     const viewChanged = hero.hasAttribute('data-offscreen') !== offscreen;
     hero.toggleAttribute('data-offscreen', offscreen);
     const changed = hero.hasAttribute('data-suspended') !== suspended;
@@ -263,25 +248,8 @@
     syncPlayback();
   }
 
-  control?.addEventListener('click', () => {
-    paused = !(paused || (unavailable && !live()));
-    try {
-      if (paused) localStorage.setItem(preference, '1');
-      else localStorage.removeItem(preference);
-    } catch { /* Apply the choice for this page only. */ }
-    if (!paused && unavailable && !live()) {
-      unavailable = false;
-      water.removeAttribute('data-needs-renderer');
-      if (water.error || water.readyState < 2) water.load();
-    }
-    reconcile(true);
-  });
-  reduced.addEventListener('change', event => {
-    if (event.matches) {
-      paused = true;
-      reconcile(true);
-    }
-  });
+  reduced.addEventListener('change', () => reconcile());
+  navigator.connection?.addEventListener?.('change', () => reconcile());
   water.addEventListener('loadedmetadata', () => {
     if (resumeAt > 0 && Number.isFinite(water.duration) && water.duration > 0) {
       water.currentTime = resumeAt % water.duration;
@@ -340,5 +308,4 @@
     document.addEventListener('scrollend', landed);
     setTimeout(landed, 1200);
   }
-  updateControl();
 })();

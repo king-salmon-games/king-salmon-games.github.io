@@ -1,7 +1,6 @@
 import { frameBudget, suitableForLiveScene } from './scene-performance.js?v=1';
 
 const canvas = document.querySelector('.skyline-cloud');
-const control = document.querySelector('.cloud-motion');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 const vertex = `#version 300 es
@@ -41,7 +40,7 @@ async function createRenderer(gl) {
       return response.text();
     }), atlas.decode(), rooftop.decode()
   ]);
-  if (unavailable || !onScreen || paused || reduced.matches || document.hidden) return null;
+  if (unavailable || !onScreen || reduced.matches || document.hidden) return null;
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
@@ -69,7 +68,6 @@ let gl, draw, frame, previous, elapsed = 0;
 let renderLimit = 896;
 const budget = frameBudget(22);
 let onScreen = false;
-let paused = false;
 let resize = true;
 let starting = false;
 let unavailable = false;
@@ -89,7 +87,6 @@ function render(now) {
   if (check) {
     if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw new Error('Cloud render failed');
     canvas.toggleAttribute('data-live', true);
-    control.hidden = false;
   }
 }
 
@@ -124,11 +121,6 @@ async function sync() {
   budget.reset();
   if (unavailable || reduced.matches) {
     canvas.removeAttribute('data-live');
-    control.hidden = true;
-    return;
-  }
-  if (paused) {
-    control.hidden = false;
     return;
   }
   if (!onScreen || document.hidden || starting) return;
@@ -149,12 +141,6 @@ async function sync() {
   frame = requestAnimationFrame(animate);
 }
 
-control.addEventListener('click', () => {
-  paused = !paused;
-  control.toggleAttribute('data-paused', paused);
-  control.setAttribute('aria-label', paused ? 'Play cloud animation' : 'Pause cloud animation');
-  sync();
-});
 canvas.addEventListener('webglcontextlost', fallback);
 document.addEventListener('visibilitychange', sync);
 reduced.addEventListener('change', sync);

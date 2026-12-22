@@ -63,7 +63,7 @@ On desktop, WebGL takes over at the film's current playhead and targets 30 fps. 
 
 The homepage paints the still first. Known software renderers and browsers without suitable WebGL skip the simulation assets. `scene-performance.js` also checks actual frame intervals on the river and Wumbos cloud. The river can reduce resolution or switch to the film. If the decoder falls behind, the page drops the extra pool detail first and keeps a lit still as the final fallback. Motion pauses out of view and in hidden tabs.
 
-The waterfall control remembers a pause on this browser. Reduced motion, data saving and the [still link](https://kingsalmongames.com/?motion=off) start with the still without downloading the film or simulation. Visitors can press Play to start the waterfall.
+The waterfall and Wumbos cloud follow the system’s reduced motion setting automatically. With reduced motion or browser data saving enabled, the homepage shows the still without downloading the film or simulation.
 
 With the local preview running on port 4173, run these checks using Python Playwright and Chrome. The framing and resume checks simulate a capable renderer on test hosts while running the real shaders. The modes check also exercises unmodified software detection, failed media and slow rendering.
 
@@ -169,7 +169,7 @@ The Wumbos teaser uses a clear skyline and a rooftop observer in `assets/wumbos-
 
 WebGL 2 renders the entire cloud over the clear skyline. The shader traces rays through a shifting 3D density field built from the river scene’s `cloud-noise.png`. The cloud scatters warm light from within and cooler light from the sky. If the composition changes, adjust `signUV` and the foreground boundary in `assets/wumbos-cloud.frag`.
 
-`assets/wumbos-cloud-cover.webp` is a 1672 × 941 capture of the scene at time zero, without the playback button. It serves as the sharing image and stays visible during startup, with reduced motion, or when WebGL 2 is unavailable. Recapture it after changing the artwork or shader.
+`assets/wumbos-cloud-cover.webp` is a 1672 × 941 capture of the scene at time zero. It serves as the sharing image and stays visible during startup, with reduced motion, or when WebGL 2 is unavailable. Recapture it after changing the artwork or shader.
 
 ## Labs · Black Hole
 

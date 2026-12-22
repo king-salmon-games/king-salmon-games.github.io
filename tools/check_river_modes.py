@@ -24,11 +24,12 @@ def no_graphics_downloads(requests):
 
 def check_film(browser, url):
     page, requests, errors = test_page(browser)
+    # The former control's saved pause must not strand returning visitors.
+    page.add_init_script("localStorage.setItem('ksg.waterfall.paused', '1')")
     page.goto(url)
-    control = page.locator('[data-river-motion]')
+    expect(page.locator('.river-hero button, .river-hero video[controls]')).to_have_count(0)
     expect(page.locator('.scene-poster.film-ready')).to_have_count(1)
     page.wait_for_function("document.querySelector('video').currentTime > .3")
-    expect(control).to_have_accessible_name('Pause waterfall')
     page.evaluate("window.scrollTo({top: 140, behavior: 'instant'})")
     page.wait_for_selector('.film-pool[data-frame]', state='attached')
     page.evaluate("window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'})")
@@ -36,30 +37,21 @@ def check_film(browser, url):
     expect(page.locator('.film-pool[data-frame]')).to_have_count(0)
     page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
     page.wait_for_function("!document.querySelector('video').paused")
-    control.click()
-    expect(control).to_have_accessible_name('Play waterfall')
+    page.emulate_media(reduced_motion='reduce')
+    page.wait_for_function("document.querySelector('video').paused")
     page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}))")
     assert page.eval_on_selector('video', 'v => v.paused')
     page.set_viewport_size({"width": 390, "height": 844})
     expect(page.locator('.film-ready, .film-pool[data-frame]')).to_have_count(0)
     assert page.eval_on_selector('video', 'v => v.paused')
-    requests.clear()
-    page.reload()
-    expect(control).to_have_accessible_name('Play waterfall')
-    assert not any('.mp4' in path for path in requests)
-    control.press('Enter')
-    page.wait_for_function("document.querySelector('video').currentTime > .2")
+    page.emulate_media(reduced_motion='no-preference')
+    page.wait_for_function("!document.querySelector('video').paused && document.querySelector('video').currentTime > .2")
     for width, height in [(320, 568), (390, 844), (1024, 768), (1366, 768)]:
         page.set_viewport_size({"width": width, "height": height})
         expected = 'mobile' if width <= 680 else 'desktop'
         page.wait_for_function(f"document.querySelector('video').currentSrc.includes('pool-{expected}')")
         expect(page.locator('.film-ready')).to_have_count(1)
-        assert page.evaluate("""() => {
-          const b = document.querySelector('[data-river-motion]').getBoundingClientRect();
-          const a = document.querySelector('.explore-link').getBoundingClientRect();
-          return b.width >= 44 && b.height >= 44 && b.right <= innerWidth && b.bottom <= innerHeight
-            && (a.right < b.left || a.bottom < b.top);
-        }"""), (width, height)
+        expect(page.locator('.explore-link')).to_be_in_viewport()
     no_graphics_downloads(requests)
     page.locator('.explore-link').click()
     page.wait_for_function("document.querySelector('video').paused")
@@ -72,7 +64,7 @@ def check_film(browser, url):
     page.wait_for_function("document.querySelector('video').currentTime > .2")
     assert not errors, errors
     page.close()
-    print("Film, pool, viewport pause, resume, keyboard, saved choice and four layouts passed.")
+    print("Film, pool, automatic suspension, resume, legacy preference and four layouts passed.")
 
 
 def check_still(browser, url, mode):
@@ -88,9 +80,10 @@ def check_still(browser, url, mode):
             frames += 30;
             return {totalVideoFrames: frames, droppedVideoFrames: frames / 2};
           }""")
-    page.goto(url + ('?motion=off' if mode == 'off' else ''), wait_until='domcontentloaded')
-    control = page.locator('[data-river-motion]')
-    expect(control).to_be_visible()
+    if mode == 'save-data':
+        page.add_init_script("Object.defineProperty(navigator, 'connection', {value: {saveData: true}})")
+    page.goto(url, wait_until='domcontentloaded')
+    expect(page.locator('.river-hero button, .river-hero video[controls]')).to_have_count(0)
     if mode == 'drops':
         page.wait_for_selector('[data-simple-pool]', state='attached')
     if mode in ['blocked', 'stall', 'drops']:
@@ -98,12 +91,11 @@ def check_still(browser, url, mode):
     else:
         page.wait_for_timeout(350)
         assert not any('.mp4' in u or '/river-scene.js' in u for u in requests)
-    expect(control).to_have_accessible_name('Play waterfall')
     assert page.eval_on_selector('video', 'v => v.paused')
     expect(page.locator('.scene-poster.film-ready, .film-pool[data-frame]')).to_have_count(0)
     page.wait_for_function("document.querySelector('.scene-poster img').naturalWidth > 0")
     page.locator('.explore-link').click()
-    page.wait_for_url('**/#games' if mode != 'off' else '**/?motion=off#games', wait_until='commit')
+    page.wait_for_url('**/#games', wait_until='commit')
     expect(page.locator('.game-image').first).to_be_in_viewport()
     no_graphics_downloads(requests)
     assert not errors, errors
@@ -142,12 +134,13 @@ def main():
                                                                     '--disable-accelerated-video-decode'])
         try:
             check_film(cpu, args.url)
-            for mode in ['off', 'reduce', 'blocked', 'stall', 'drops']:
+            for mode in ['save-data', 'reduce', 'blocked', 'stall', 'drops']:
                 check_still(cpu, args.url, mode)
             page, requests, errors = test_page(cpu)
             page.goto(urljoin(args.url, 'wumbos.html'))
             page.locator('.skyline-cloud').scroll_into_view_if_needed()
-            expect(page.locator('.cloud-motion')).to_be_hidden()
+            expect(page.locator('.skyline-scene button, .skyline-cloud[data-live]')).to_have_count(0)
+            expect(page.locator('.skyline-scene img')).to_be_visible()
             assert not errors, errors
         finally:
             cpu.close()
